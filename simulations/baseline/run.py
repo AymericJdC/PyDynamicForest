@@ -12,6 +12,7 @@ Then it runs a short refactored simulation using:
 
 and exports structured results to the outputs/ directory.
 """
+from time import perf_counter
 
 from simulations.baseline.initial_condition import build_initial_condition
 from simulations.baseline.parameters import build_parameters
@@ -26,14 +27,26 @@ def main() -> None:
     p = build_parameters()
     c = build_context()
 
-    results = simulate(x0, p, c, max_steps=10, solver_name="sparse")
+    start = perf_counter()
+    
+    results = simulate(
+        x0,
+        p,
+        c,
+        max_steps=10,
+        solver_name="sparse",
+    )
+
+    elapsed = perf_counter() - start
+
 
     output_files = save_simulation_results(
         results,
-        output_dir="outputs/baseline_short",
+        output_dir="outputs/baseline_reduced_sparse",
     )
 
     print("Baseline simulation completed.")
+    print(f"  elapsed_seconds   = {elapsed:.2f}")
     print()
     print("Initial condition:")
     print(f"  name              = {x0.name}")
