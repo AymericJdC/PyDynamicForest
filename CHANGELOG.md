@@ -13,6 +13,24 @@ The project follows a pragmatic semantic versioning scheme during the research-c
   pipeline reads them through `[data] trees` and `[data] measured_heights`,
   with results identical to those obtained from the source files.
 
+### Changed
+
+- Repository reorganised for external users: the article pipeline
+  `studies/ecouves_a5` no longer depends on the development scenarios (its base
+  parameters are in `studies/ecouves_a5/parameters.py`, numerically
+  unchanged); the README describes installation, reproduction of the article
+  and use of the model.
+
+### Removed
+
+- Development notes and audits (`docs/`), intermediate article scenarios
+  (`simulations/article*`, `simulations/dominant_height_sensitivity`,
+  `scripts/article`), prototype scripts (`legacy/ecouves_prototype`), copies of
+  the original script, `COMMANDS.md`, `README_refactor.md` and the tests of
+  these modules. They remain available in the git history (tag
+  `v1.0.0-jomb-submission`). The original script of the model is kept in
+  `legacy/DynamicForestModel_2D.py`.
+
 ## 1.0.0 — JoMB submission
 
 Version used for the article submitted to the Journal of Mathematical Biology.

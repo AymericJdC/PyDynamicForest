@@ -14,7 +14,7 @@ from pydynamicforest.solver import simulate
 from pydynamicforest.diagnostics import top_height, basal_area
 
 
-LEGACY_OUTPUT_PATH = Path("reference_outputs/legacy_reduced_console_output.txt")
+LEGACY_OUTPUT_PATH = Path(__file__).parent / "data" / "reference_outputs" / "legacy_reduced_console_output.txt"
 
 
 def read_text_windows_safe(path: Path) -> str:

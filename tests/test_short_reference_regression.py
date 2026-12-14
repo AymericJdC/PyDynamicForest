@@ -17,7 +17,7 @@ from pydynamicforest.diagnostics import (
 )
 
 
-LEGACY_OUTPUT_PATH = Path("reference_outputs/legacy_short_console_output.txt")
+LEGACY_OUTPUT_PATH = Path(__file__).parent / "data" / "reference_outputs" / "legacy_short_console_output.txt"
 
 
 def parse_legacy_short_outputs(path: Path) -> dict[str, float]:

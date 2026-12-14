@@ -3,7 +3,7 @@ message: "If you use this software, please cite it as below."
 title: "PyDynamicForest"
 version: "1.0.0"
 license: LGPL-3.0-or-later
-repository-code: "https://github.com/AymericJdC/pydynamicforest"
+repository-code: "https://github.com/AymericJdC/PyDynamicForest"
 authors:
   - family-names: "Jacob de Cordemoy"
     given-names: "Aymeric"

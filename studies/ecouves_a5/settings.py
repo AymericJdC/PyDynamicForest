@@ -8,8 +8,8 @@ import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from simulations.article.config import ARTICLE_CONFIG
-from simulations.article.parameters import build_parameters as build_article_parameters
+from .parameters import BASE_CONFIG
+from .parameters import build_parameters as build_model_parameters
 
 DEFAULT_CONFIG = Path(__file__).with_name("config.toml")
 METRICS = ("N", "G", "Dm", "Dg", "sigma_D", "Hm", "H0", "H0_minus_Hm", "rho_HD")
@@ -87,14 +87,14 @@ def build_parameters(
 ):
     """Article parameters (time step, domain, laws) with the study's values."""
 
-    cfg = copy.deepcopy(ARTICLE_CONFIG)
+    cfg = copy.deepcopy(BASE_CONFIG)
     cfg["grid"]["nx"] = int(grid_nodes)
     cfg["grid"]["ny"] = int(grid_nodes)
     cfg["model"]["mortality"]["value"] = float(mortality)
     cfg["model"]["dbh_growth"]["physical_rate"] = float(dbh_growth_rate)
     cfg["model"]["height_growth"]["physical_rate"] = float(height_growth_rate)
     cfg["model"]["diffusion"]["value"] = cfg["model"]["diffusion"]["value"] * float(diffusion_scale)
-    return build_article_parameters(cfg)
+    return build_model_parameters(cfg)
 
 
 def parameters_from_config(config: StudyConfig, grid_nodes: int | None = None, **changes):

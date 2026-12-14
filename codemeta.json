@@ -6,7 +6,7 @@
   "version": "1.0.0",
   "softwareVersion": "1.0.0",
   "license": "https://spdx.org/licenses/LGPL-3.0-or-later",
-  "codeRepository": "https://github.com/AymericJdC/pydynamicforest",
+  "codeRepository": "https://github.com/AymericJdC/PyDynamicForest",
   "programmingLanguage": "Python",
   "runtimePlatform": "Python 3.11",
   "softwareRequirements": [
@@ -40,5 +40,5 @@
   ],
   "funding": "Interdisciplinary programme ARTEMIS of Lorraine Université d'Excellence (ANR-15-IDEX-04-LUE)",
   "developmentStatus": "active",
-  "readme": "https://github.com/AymericJdC/pydynamicforest#readme"
+  "readme": "https://github.com/AymericJdC/PyDynamicForest#readme"
 }

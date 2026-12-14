@@ -50,7 +50,9 @@ to a relative difference below 1e-13.
 
 ## Code
 
-- `settings.py`: configuration and model parameters.
+- `settings.py`: configuration of the study.
+- `parameters.py`: base model and numerical parameters (domain, time step, solver).
+- `dataset.py`: export of the published dataset from the source files.
 - `heights.py`: allometry and completion of missing heights.
 - `regularise.py`: grid-independent triangular-kernel regularisation.
 - `dynamics.py`: simulation (`pydynamicforest.fast_solver.ConstantCoefficientStepper`) and diagnostics.
