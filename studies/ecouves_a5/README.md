@@ -13,7 +13,8 @@ The empirical comparison uses five inventories of the Écouves A5 Douglas-fir
 2018, *A guide for the GIS Coop network*, Annals of Forest Science), made in
 1985, 1992, 1998, 2016 and 2020, at stand ages 37, 44, 50, 68 and 72 years.
 The stand was planted at 2000 stems per hectare and has not been managed
-since plantation (unthinned control plot): the decrease of the number of trees
+since plantation (unthinned control plot; Ningre et al. 2016, *Revue
+forestière française* 68(4), 323–343, doi:10.4267/2042/62130): the decrease of the number of trees
 is natural mortality. The plot covers 0.1216 ha, so each tree represents
 1/0.1216 = 8.22 stems per hectare.
 
@@ -31,7 +32,7 @@ inventory year.
 | `site`, `plot`, `tree_id` | site (`Ecouves`), plot (`Ecouves A5`), tree number |
 | `year`, `age` | inventory year and stand age (years since plantation) |
 | `circumference_cm`, `diameter_cm` | girth and DBH at 1.30 m (cm), $D = C/\pi$ |
-| `status` | tree status in the inventory: `rest` living tree, `sec` dead tree, `chab` windthrown tree |
+| `status` | tree status in the inventory: `rest` living tree, `sec` standing dead tree, `chab` windthrown tree |
 | `included_in_reference_state` | `True` for the living trees (`rest`) used in the stand state |
 | `plot_area_ha`, `expansion_factor_ha` | plot area (ha) and stems per hectare represented by the tree |
 
