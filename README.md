@@ -82,7 +82,7 @@ ages, solver).
     legacy/                original script of the model, kept unchanged
 
 The development versions, notes and audits that led to this version are kept
-in the git history (tag `v1.0.0-jomb-submission`).
+in version 1.0.0 (tag `v1.0.0`).
 
 ## Tests
 
