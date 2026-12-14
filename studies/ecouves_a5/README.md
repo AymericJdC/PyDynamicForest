@@ -20,7 +20,7 @@ is natural mortality. The plot covers 0.1216 ha, so each tree represents
 ## Data
 
 The two input tables are deposited in Recherche Data Gouv (Data INRAE; DOI
-given in the main README). They are exported from the GIS Coop source files
+given in the article). They are exported from the GIS Coop source files
 by `dataset.py`.
 
 `ecouves_a5_tree_inventories.csv`: one row per measured tree of plot A5 and

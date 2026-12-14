@@ -210,7 +210,7 @@ The individual-tree records of the Écouves A5 trial come from the GIS
 Coopérative de données sur la croissance des peuplements forestiers (GIS
 Coop). The two tables used by the pipeline (tree inventories of plot A5, and
 measured circumference–height pairs of plots A1, A2 and A5) are deposited in
-Recherche Data Gouv (Data INRAE); the DOI will be given here. No empirical
+Recherche Data Gouv (Data INRAE), with the DOI given in the article. No empirical
 data is stored in this repository.
 
 ## Citation
