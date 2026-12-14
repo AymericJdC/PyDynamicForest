@@ -19,6 +19,9 @@ unchanged.
 - CFL number of the transport (`scheme.cfl_number`); `simulate` and
   `ConstantCoefficientStepper` warn when it exceeds 1.
 - `docs/model.md`: continuous model, discrete scheme, observation operators.
+- `simulate`, `CoefficientLaw` and the configuration builders are importable
+  from `pydynamicforest` directly.
+- The continuous integration also runs the slow regression tests.
 - Published Écouves A5 dataset: `studies/ecouves_a5/dataset.py` exports the
   tree inventories and measured heights from the source files, and the
   pipeline reads them through `[data] trees` and `[data] measured_heights`,
@@ -66,6 +69,8 @@ unchanged.
   `scripts/article`), prototype scripts (`legacy/ecouves_prototype`), copies of
   the original script, `COMMANDS.md`, `README_refactor.md` and the tests of
   these modules. They remain available in version 1.0.0 (tag `v1.0.0`).
+- Unused fields `OutputSpecification.compute_time_series`, `save_figures`,
+  `save_tables` and `DerivedQuantities.transport_term`.
 - Unused functions: `solver.compute_transport_components_legacy`,
   `diagnostics.legacy_top_height`, `diagnostics.proportional_top_height`,
   `diagnostics.height_distribution`, `diagnostics.dbh_distribution`,

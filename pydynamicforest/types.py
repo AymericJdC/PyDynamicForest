@@ -208,9 +208,6 @@ class OutputSpecification:
 
     observation_ages: list[float] = field(default_factory=list)
     save_full_trajectory: bool = True
-    compute_time_series: bool = True
-    save_figures: bool = False
-    save_tables: bool = False
 
 
 @dataclass
@@ -255,7 +252,6 @@ class DerivedQuantities:
 
     cumulative_distribution: Optional[np.ndarray] = None
     status_field: Optional[np.ndarray] = None
-    transport_term: Optional[np.ndarray] = None
     total_mass: Optional[float] = None
     minimum_density: Optional[float] = None
 

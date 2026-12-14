@@ -71,9 +71,6 @@ BASELINE_CONFIG = {
     "output": {
         "observation_ages": [18.0, 45.0, 69.0],
         "save_full_trajectory": False,
-        "compute_time_series": True,
-        "save_figures": False,
-        "save_tables": False,
     },
 }
 

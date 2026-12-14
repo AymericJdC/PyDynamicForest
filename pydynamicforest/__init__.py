@@ -18,3 +18,19 @@ try:
     __version__ = version("pydynamicforest")
 except PackageNotFoundError:  # running from a source tree that is not installed
     __version__ = "1.1.0"
+
+from pydynamicforest.config import (  # noqa: E402
+    context_from_config,
+    initial_condition_from_config,
+    parameters_from_config,
+)
+from pydynamicforest.solver import simulate  # noqa: E402
+from pydynamicforest.types import CoefficientLaw  # noqa: E402
+
+__all__ = [
+    "CoefficientLaw",
+    "context_from_config",
+    "initial_condition_from_config",
+    "parameters_from_config",
+    "simulate",
+]

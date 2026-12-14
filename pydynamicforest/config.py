@@ -52,9 +52,6 @@ def context_from_config(config: dict) -> SimulationContext:
     output = OutputSpecification(
         observation_ages=out["observation_ages"],
         save_full_trajectory=out["save_full_trajectory"],
-        compute_time_series=out["compute_time_series"],
-        save_figures=out["save_figures"],
-        save_tables=out["save_tables"],
     )
     return SimulationContext(
         name=f"{config['name']}_context",

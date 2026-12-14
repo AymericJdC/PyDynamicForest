@@ -83,9 +83,6 @@ def test_simulate_saves_only_requested_observation_ages():
     output = OutputSpecification(
         observation_ages=[18.0, 18.255, 18.51],
         save_full_trajectory=False,
-        compute_time_series=True,
-        save_figures=False,
-        save_tables=False,
     )
 
     c = replace(c, output=output)
@@ -120,9 +117,6 @@ def test_simulate_saves_full_trajectory_when_requested():
     output = OutputSpecification(
         observation_ages=[],
         save_full_trajectory=True,
-        compute_time_series=True,
-        save_figures=False,
-        save_tables=False,
     )
 
     c = replace(c, output=output)

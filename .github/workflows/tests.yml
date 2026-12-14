@@ -67,6 +67,6 @@ jobs:
         run: |
           python -m pip install -e ".[dev]"
 
-      - name: Run fast tests
+      - name: Run all tests
         run: |
-          python -m pytest tests
+          python -m pytest tests -m "slow or not slow"
