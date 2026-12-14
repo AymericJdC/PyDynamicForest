@@ -65,6 +65,11 @@ class CoefficientLaw:
     """
     Generic representation of a model coefficient or process law.
 
+    ``function(t, h, d)`` returns the coefficient at time ``t`` and normalised
+    sizes ``(h, d)``. With ``state_aware=True`` it also receives the current
+    state, the derived quantities, the context, ``parameters`` and the grid
+    indices ``node`` as keyword arguments (see :mod:`pydynamicforest.model`).
+
     Examples:
         - diffusion coefficient
         - mortality coefficient
@@ -77,6 +82,7 @@ class CoefficientLaw:
     description: Optional[str] = None
     parameters: dict[str, Any] = field(default_factory=dict)
     units: Optional[str] = None
+    state_aware: bool = False
 
 
 @dataclass
@@ -170,7 +176,6 @@ class NumericalParameters:
     grid: GridDefinition
     time: TimeDiscretization
     linear_solver: str = "direct"
-    model_field_evaluation: str = "legacy"
     epsilon_zero_mass: float = 1e-15
     positivity_tolerance: float = 1e-12
     description: Optional[str] = None

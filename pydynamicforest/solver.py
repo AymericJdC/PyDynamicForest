@@ -95,7 +95,7 @@ def simulate(
 
     state = build_initial_state(x0, p, c)
 
-    cfl = cfl_number(p, state.time)
+    cfl = cfl_number(p, state.time, state, c)
     if cfl > 1.0:
         warnings.warn(
             f"CFL number {cfl:.3g} > 1: the density may become negative; reduce the time step.",
@@ -128,7 +128,7 @@ def simulate(
     record_state(state)
 
     for _ in make_progress_iterator(range(n_steps), progress=progress, total=n_steps):
-        state = advance_one_step(state, p, linear_solver=solver)
+        state = advance_one_step(state, p, linear_solver=solver, context=c)
         record_state(state)
 
     metadata = {

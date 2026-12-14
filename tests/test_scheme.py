@@ -76,7 +76,8 @@ def test_transport_matches_loops(setup, signs):
     _, p, _, _ = setup
     state = _random_state(p, seed=1)
     derived = compute_derived_quantities(state, p)
-    fields = dict(evaluate_model_fields(p, 0.0))
+    f0 = evaluate_model_fields(p, 0.0)
+    fields = {"height_growth": f0.height_growth, "dbh_growth": f0.dbh_growth}
     if signs == "mixed":
         # velocities of both signs exercise the two upwind branches
         rng = np.random.default_rng(2)

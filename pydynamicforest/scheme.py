@@ -31,7 +31,7 @@ import numpy as np
 import scipy.sparse as sp
 from scipy.sparse.linalg import LinearOperator, cg, spsolve
 
-from pydynamicforest.model import evaluate_model_fields, evaluate_state_model_fields
+from pydynamicforest.model import evaluate_model_fields, has_state_aware_law
 from pydynamicforest.numerics import (
     compute_derived_quantities,
     compute_status_field,
@@ -153,15 +153,22 @@ def solve_linear_system(
     raise ValueError(f"Unknown linear solver: {method}. Expected one of {LINEAR_SOLVERS}.")
 
 
-def cfl_number(p: Parameters, t: float = 0.0) -> float:
+def cfl_number(
+    p: Parameters,
+    t: float = 0.0,
+    state: State | None = None,
+    context: SimulationContext | None = None,
+) -> float:
     """CFL number of the explicit transport at time ``t``.
 
     ``dt * max_ij [(v+_{i+1/2} + v-_{i-1/2}) / dx + (w+_{j+1/2} + w-_{j-1/2}) / dy]``
     with the face velocities of the scheme and ``S <= 1``. The density stays
-    non-negative if this number is at most 1.
+    non-negative if this number is at most 1. ``state`` is needed only for
+    state-aware growth laws.
     """
 
-    fields = evaluate_model_fields(p, t)
+    derived = None if state is None else compute_derived_quantities(state, p)
+    fields = evaluate_model_fields(p, t, state, derived, context)
     grid = p.numerics.grid
     Ch = np.asarray(_field(fields, "height_growth"), dtype=float)
     Cd = np.asarray(_field(fields, "dbh_growth"), dtype=float)
@@ -175,42 +182,24 @@ def cfl_number(p: Parameters, t: float = 0.0) -> float:
     return float(p.numerics.time.dt * out.max())
 
 
-def evaluate_model_fields_for_step(
-    state: State,
-    p: Parameters,
-    context: SimulationContext | None = None,
-):
-    """Coefficient fields used for the transport of the current step.
-
-    ``p.numerics.model_field_evaluation`` selects how the laws are evaluated:
-    ``"legacy"`` calls them with ``(t, h, d)``; ``"state"`` also passes the
-    current state (see :func:`pydynamicforest.model.evaluate_state_model_fields`).
-    """
-
-    mode = getattr(p.numerics, "model_field_evaluation", "legacy")
-    if mode == "legacy":
-        return evaluate_model_fields(p, state.time)
-    if mode == "state":
-        return evaluate_state_model_fields(p, state, derived=None, context=context)
-    raise ValueError(f"Unknown model_field_evaluation mode: {mode}. Expected 'legacy' or 'state'.")
-
-
 def advance_one_step(
     state: State,
     p: Parameters,
     linear_solver: str = "direct",
+    context: SimulationContext | None = None,
 ) -> State:
     """Advance one time step.
 
-    Transport and status at the current state, diffusion and mortality fields
-    at ``t + dt``.
+    The status, the transport and the state-aware coefficient laws use the
+    current state ``U^n``; the growth fields are evaluated at ``t``, the
+    diffusion and mortality fields at ``t + dt``.
     """
 
     dt = p.numerics.time.dt
     t_next = state.time + dt
     derived = compute_derived_quantities(state, p)
-    fields_current = evaluate_model_fields_for_step(state, p)
-    fields_next = evaluate_model_fields(p, t_next)
+    fields_current = evaluate_model_fields(p, state.time, state, derived, context)
+    fields_next = evaluate_model_fields(p, t_next, state, derived, context)
     transport = compute_transport(state, p, derived, fields_current)
     A, b = assemble_system(state, p, derived, fields_next, transport)
     U_next = solve_linear_system(A, b, method=linear_solver, x0=state.U.ravel())
@@ -243,6 +232,8 @@ class ConstantCoefficientStepper:
     ) -> None:
         if linear_solver not in LINEAR_SOLVERS:
             raise ValueError(f"Unknown linear solver: {linear_solver}.")
+        if has_state_aware_law(p):
+            raise ValueError("ConstantCoefficientStepper requires coefficient laws that do not depend on the state.")
         if not np.isfinite(height_status_exponent) or height_status_exponent < 0.0:
             raise ValueError("height_status_exponent must be finite and non-negative.")
         grid = p.numerics.grid

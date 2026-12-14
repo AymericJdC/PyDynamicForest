@@ -15,7 +15,6 @@ from scipy.sparse.linalg import spsolve
 
 from pydynamicforest.model import evaluate_model_fields
 from pydynamicforest.numerics import compute_status_field, integrate_2d_trapezoidal
-from pydynamicforest.scheme import evaluate_model_fields_for_step as evaluate_model_fields_for_solver
 from pydynamicforest.types import DerivedQuantities, Parameters, State
 
 
@@ -367,7 +366,7 @@ def assemble_dense_legacy_system(
     state: State,
     p: Parameters,
     derived,
-    fields_next: dict[str, np.ndarray],
+    fields_next,
     transport: np.ndarray,
     *,
     diffusion_factor: float = 1.0,
@@ -398,8 +397,8 @@ def assemble_dense_legacy_system(
     mortality_factor = _validate_implicit_component_factor(
         "mortality_factor", mortality_factor
     )
-    diffusion = diffusion_factor * fields_next["diffusion"]
-    mortality = mortality_factor * fields_next["mortality"]
+    diffusion = diffusion_factor * get_model_field(fields_next, "diffusion")
+    mortality = mortality_factor * get_model_field(fields_next, "mortality")
 
     n_unknowns = nx * ny
 
@@ -460,7 +459,7 @@ def assemble_sparse_legacy_system(
     state: State,
     p: Parameters,
     derived,
-    fields_next: dict[str, np.ndarray],
+    fields_next,
     transport: np.ndarray,
     *,
     diffusion_factor: float = 1.0,
@@ -491,8 +490,8 @@ def assemble_sparse_legacy_system(
     mortality_factor = _validate_implicit_component_factor(
         "mortality_factor", mortality_factor
     )
-    diffusion = diffusion_factor * fields_next["diffusion"]
-    mortality = mortality_factor * fields_next["mortality"]
+    diffusion = diffusion_factor * get_model_field(fields_next, "diffusion")
+    mortality = mortality_factor * get_model_field(fields_next, "mortality")
 
     n_unknowns = nx * ny
 
@@ -577,24 +576,6 @@ def get_model_field(fields, name: str):
     raise KeyError(f"Unknown model field: {name}")
 
 
-def model_fields_to_legacy_dict(fields):
-    """
-    Convert model fields to the legacy dictionary format expected by
-    the current dense and sparse legacy-like solvers.
-    """
-
-    if isinstance(fields, dict):
-        return fields
-
-    return {
-        "diffusion": get_model_field(fields, "diffusion"),
-        "mortality": get_model_field(fields, "mortality"),
-        "height_growth": get_model_field(fields, "height_growth"),
-        "dbh_growth": get_model_field(fields, "dbh_growth"),
-        "status": get_model_field(fields, "status"),
-    }
-
-
 def advance_one_step_dense_legacy(
     state: State,
     p: Parameters,
@@ -613,10 +594,7 @@ def advance_one_step_dense_legacy(
 
     derived = compute_derived_quantities_loops(state, p)
 
-    fields_current = evaluate_model_fields_for_solver(
-        state,
-        p,
-    )
+    fields_current = evaluate_model_fields(p, t_current)
     fields_next = evaluate_model_fields(p, t_next)
 
     transport = compute_transport_legacy(
@@ -669,10 +647,7 @@ def advance_one_step_sparse_legacy(
 
     derived = compute_derived_quantities_loops(state, p)
 
-    fields_current = evaluate_model_fields_for_solver(
-        state,
-        p,
-    )
+    fields_current = evaluate_model_fields(p, t_current)
     fields_next = evaluate_model_fields(p, t_next)
 
     transport = compute_transport_legacy(

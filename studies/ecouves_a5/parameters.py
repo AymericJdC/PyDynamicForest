@@ -75,7 +75,6 @@ BASE_CONFIG = {
     # ------------------------------------------------------------------
     "solver": {
         "linear_solver": "cg",
-        "model_field_evaluation": "legacy",
         "epsilon_zero_mass": 1e-15,
         "positivity_tolerance": 1e-12,
     },

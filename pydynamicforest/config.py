@@ -217,7 +217,6 @@ def parameters_from_config(config: dict) -> Parameters:
         grid=grid,
         time=time,
         linear_solver=solver_cfg.get("linear_solver", "direct"),
-        model_field_evaluation=solver_cfg["model_field_evaluation"],
         epsilon_zero_mass=solver_cfg["epsilon_zero_mass"],
         positivity_tolerance=solver_cfg["positivity_tolerance"],
         description=(

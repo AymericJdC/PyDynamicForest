@@ -142,11 +142,8 @@ states = results.observations               # states at the requested ages
 [`examples/baseline.py`](examples/baseline.py) contains the complete,
 commented configuration (initial state, coefficient laws, grid, time step,
 solver, outputs). To build another scenario, copy it and change the values.
-Other coefficient laws are functions of `(t, h, d)` wrapped in a
-`CoefficientLaw` (`pydynamicforest.types`); `parameters_from_config` in
-`pydynamicforest/config.py` shows how the default ones are built. The example
-can also be run as a script, which writes the results and the standard
-figures:
+The example can also be run as a script, which writes the results and the
+standard figures:
 
     python -m examples.baseline --short --output-dir outputs/short   # a few seconds
     python -m examples.baseline --output-dir outputs/baseline        # stand age 18 to 69
@@ -158,6 +155,34 @@ by conjugate gradient (`"cg"`, faster on large grids), as set in
 transport. The article pipeline uses
 `pydynamicforest.scheme.ConstantCoefficientStepper`, which performs the same
 steps with the constant part of the matrix assembled once.
+
+### Other coefficient laws
+
+Each coefficient (diffusion, mortality, height and DBH growth) is a
+`CoefficientLaw` (`pydynamicforest.types`) wrapping a function of the time
+and of the normalised sizes, `f(t, h, d)`; `parameters_from_config` in
+`pydynamicforest/config.py` builds the default ones. A law declared with
+`state_aware=True` also receives the current density, the derived quantities
+(status field, number of trees) and the simulation context, which allows
+extensions such as a density-dependent mortality:
+
+```python
+from dataclasses import replace
+from pydynamicforest.types import CoefficientLaw
+
+def mortality(t, h, d, *, state, derived, context, parameters, node):
+    # K (1 - S) N / N_ref: mortality of suppressed trees increasing with density
+    return parameters["K"] * derived.total_mass / parameters["N_ref"]
+
+law = CoefficientLaw("density_dependent_mortality", mortality,
+                     parameters={"K": 0.0365, "N_ref": 2000.0}, state_aware=True)
+p2 = replace(p, model=replace(p.model, mortality_law=law))
+results = simulate(x0, p2, c)
+```
+
+`node` gives the grid indices of `(h, d)`, e.g. to read the local status
+`derived.status_field[node]`. The factor $(1 - S)$ of the mortality and the
+factor $S$ of the growth are applied by the scheme.
 
 ## Repository structure
 

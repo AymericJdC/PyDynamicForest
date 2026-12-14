@@ -9,6 +9,12 @@ Version prepared for the revised article.
 
 ### Added
 
+- State-aware coefficient laws: a `CoefficientLaw` with `state_aware=True`
+  receives the current state, the derived quantities (status, number of
+  trees), the context and its grid node, at every step, for the transport and
+  for the implicit diffusion and mortality. This replaces the option
+  `model_field_evaluation` and the fallback on `TypeError`;
+  `evaluate_model_fields` returns a `ModelFields` object.
 - CFL number of the transport (`scheme.cfl_number`); `simulate` and
   `ConstantCoefficientStepper` warn when it exceeds 1.
 - `docs/model.md`: continuous model, discrete scheme, observation operators.
