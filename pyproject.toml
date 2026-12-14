@@ -54,12 +54,6 @@ dev = [
     "pytest"
 ]
 
-[project.scripts]
-pydf-run-baseline = "scripts.run_baseline:main"
-pydf-plot-observations = "scripts.plot_observations:main"
-pydf-plot-observation-comparisons = "scripts.plot_observation_comparisons:main"
-pydf-plot-diagnostics = "scripts.plot_diagnostics:main"
-
 [project.urls]
 Repository = "https://github.com/AymericJdC/PyDynamicForest"
 Documentation = "https://github.com/AymericJdC/PyDynamicForest#readme"
@@ -70,9 +64,5 @@ include = [
     "pydynamicforest",
     "pydynamicforest.*",
     "studies",
-    "studies.*",
-    "simulations",
-    "simulations.*",
-    "scripts",
-    "scripts.*"
+    "studies.*"
 ]

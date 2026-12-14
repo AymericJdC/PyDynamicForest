@@ -21,6 +21,12 @@ Version prepared for the revised article.
   parameters are in `studies/ecouves_a5/parameters.py`, numerically
   unchanged); the README describes installation, reproduction of the article
   and use of the model.
+- The baseline scenario and the command-line tools (`simulations/baseline`,
+  `scripts/`, `pydf-*` commands) are replaced by one commented example,
+  `examples/baseline.py`; the construction of `x0`, `p` and `c` from a
+  configuration dict is in `pydynamicforest.config`.
+- Tests grouped by theme (solvers, model fields, diagnostics, outputs,
+  regression against the original script, fast solver, example, pipeline).
 - The reference outputs of the regression tests moved to
   `tests/data/reference_outputs/`, and the original script to
   `legacy/DynamicForestModel_2D.py`.

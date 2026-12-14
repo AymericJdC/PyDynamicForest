@@ -61,23 +61,20 @@ object. The solver is chosen from the numerical parameters and can be
 overridden (`solver_name="dense"`, `"sparse"`, `"vectorised"` or
 `"vectorised_cg"`).
 
-`simulations/baseline/` is a complete example: a configuration (`config.py`)
-and the builders of `x0`, `p` and `c`. It can be run from the command line:
+[`examples/baseline.py`](examples/baseline.py) is a complete, commented
+example: a configuration dict, the construction of `x0`, `p` and `c`
+(`pydynamicforest.config`), the simulation, the exports and the standard
+figures. To build another scenario, copy its configuration and change the
+values.
 
-    pydf-run-baseline --preset short-debug --output-dir outputs/short_debug
-    pydf-run-baseline --preset baseline --full --progress --output-dir outputs/baseline
-    pydf-plot-observations --input-dir outputs/baseline
-    pydf-plot-diagnostics --input-file outputs/baseline/time_series.csv
-
-`pydf-run-baseline --help` lists the options (grid, time step, observation
-ages, solver).
+    python -m examples.baseline --short --output-dir outputs/short   # a few seconds
+    python -m examples.baseline --output-dir outputs/baseline        # stand age 18 to 69
 
 ## Repository structure
 
     pydynamicforest/       model, solvers, observation operators, diagnostics
     studies/ecouves_a5/    reproducible pipeline of the article
-    simulations/baseline/  example scenario
-    scripts/               command-line tools (baseline run and plots)
+    examples/              example of use of the model
     tests/                 test suite
     legacy/                original script of the model, kept unchanged
 

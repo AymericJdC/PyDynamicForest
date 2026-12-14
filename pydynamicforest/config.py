@@ -1,39 +1,79 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
+"""Construction of ``x0``, ``p`` and ``c`` from a configuration dict.
 
+The configuration dict has the sections ``ages``, ``initial_condition``,
+``physical_scales``, ``grid``, ``time``, ``model``, ``solver`` and
+``output``; ``examples/baseline.py`` gives a complete example. Only the
+sections used by each builder are required.
 """
-Baseline model and numerical parameters.
-
-This module defines p, the Parameters object used in:
-
-    results = simulate(x0, p, c)
-
-The scenario values are read from simulations.baseline.config.
-"""
-
-from simulations.baseline.config import BASELINE_CONFIG
 
 from pydynamicforest.types import (
     CoefficientLaw,
     GridDefinition,
+    InitialCondition,
     ModelParameters,
     NumericalParameters,
+    OutputSpecification,
     Parameters,
     PhysicalScales,
+    SimulationContext,
     StatusModel,
     TimeDiscretization,
 )
 
 
-def build_parameters(config: dict | None = None) -> Parameters:
-    """
-    Build baseline model and numerical parameters.
+def initial_condition_from_config(config: dict) -> InitialCondition:
+    """Truncated Gaussian initial condition ``x0`` (heights and DBH in metres).
 
-    The baseline configuration corresponds to the reduced legacy reference
-    case, but uses the sparse legacy-like solver by default.
+    The density is normalised to ``mass_target`` trees per hectare when it is
+    discretised on the grid.
     """
 
-    if config is None:
-        config = BASELINE_CONFIG
+    ic = config["initial_condition"]
+    return InitialCondition(
+        name=ic["name"],
+        initial_age=config["ages"]["initial_age"],
+        mass_target=ic["mass_target"],
+        distribution_kind=ic["distribution_kind"],
+        distribution_parameters={
+            key: ic[key]
+            for key in ("h0_physical", "d0_physical", "sigma_h_physical", "sigma_d_physical")
+        },
+        source=ic.get("source", ""),
+        description=f"Gaussian initial condition of {config['name']}.",
+    )
+
+
+def context_from_config(config: dict) -> SimulationContext:
+    """Simulation context ``c``: stand ages and requested observations."""
+
+    ages = config["ages"]
+    out = config["output"]
+    output = OutputSpecification(
+        observation_ages=out["observation_ages"],
+        save_full_trajectory=out["save_full_trajectory"],
+        compute_time_series=out["compute_time_series"],
+        save_figures=out["save_figures"],
+        save_tables=out["save_tables"],
+    )
+    return SimulationContext(
+        name=f"{config['name']}_context",
+        initial_age=ages["initial_age"],
+        final_age=ages["final_age"],
+        output=output,
+        description=(
+            f"Simulation from stand age {ages['initial_age']} to stand age "
+            f"{ages['final_age']}."
+        ),
+    )
+
+
+def parameters_from_config(config: dict) -> Parameters:
+    """Model and numerical parameters ``p`` from a configuration dict.
+
+    Constant diffusion and mortality, linear height and DBH growth towards
+    the upper bound of the normalised domain, cumulative status.
+    """
 
     scale_cfg = config["physical_scales"]
     grid_cfg = config["grid"]
@@ -84,7 +124,7 @@ def build_parameters(config: dict | None = None) -> Parameters:
     diffusion_law = CoefficientLaw(
         name=model_cfg["diffusion"]["name"],
         function=diffusion,
-        description="Constant diffusion coefficient from baseline config.",
+        description="Constant diffusion coefficient from the configuration.",
         parameters={
             "value": diffusion_value,
         },
@@ -94,7 +134,7 @@ def build_parameters(config: dict | None = None) -> Parameters:
     mortality_law = CoefficientLaw(
         name=model_cfg["mortality"]["name"],
         function=mortality,
-        description="Constant mortality coefficient from baseline config.",
+        description="Constant mortality coefficient from the configuration.",
         parameters={
             "value": mortality_value,
         },
@@ -142,7 +182,7 @@ def build_parameters(config: dict | None = None) -> Parameters:
         dbh_growth_law=dbh_growth_law,
         status_model=status_model,
         description=(
-            "Baseline model parameters read from simulations.baseline.config."
+            f"Model parameters of {config['name']}."
         ),
     )
 
@@ -183,8 +223,7 @@ def build_parameters(config: dict | None = None) -> Parameters:
         epsilon_zero_mass=solver_cfg["epsilon_zero_mass"],
         positivity_tolerance=solver_cfg["positivity_tolerance"],
         description=(
-            "Baseline numerical parameters read from "
-            "simulations.baseline.config."
+            f"Numerical parameters of {config['name']}."
         ),
     )
 

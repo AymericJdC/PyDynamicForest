@@ -397,3 +397,15 @@ def load_observations_npz_dir(
     observations.sort(key=lambda obs: obs["step_index"])
 
     return observations
+
+
+def load_time_series_csv(path: str | Path) -> dict[str, list[float]]:
+    """Load a ``time_series.csv`` file written by ``save_time_series_csv``."""
+
+    with Path(path).open("r", encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        data: dict[str, list[float]] = {name: [] for name in reader.fieldnames or []}
+        for row in reader:
+            for name in data:
+                data[name].append(float(row[name]))
+    return data

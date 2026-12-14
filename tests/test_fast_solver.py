@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 import scipy.sparse as sp
 
+from examples.baseline import build_context, build_initial_condition, build_parameters
 from pydynamicforest.fast_solver import (
     assemble_sparse_system_vectorised,
     compute_derived_quantities_vectorised,
@@ -26,9 +27,6 @@ from pydynamicforest.solver import (
     simulate,
 )
 from pydynamicforest.types import State
-from simulations.baseline.context import build_context
-from simulations.baseline.initial_condition import build_initial_condition
-from simulations.baseline.parameters import build_parameters
 
 
 @pytest.fixture(scope="module")

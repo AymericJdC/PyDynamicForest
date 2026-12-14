@@ -42,7 +42,7 @@ jobs:
 
       - name: Compile package and support modules
         run: |
-          python -m compileall pydynamicforest simulations scripts studies
+          python -m compileall pydynamicforest studies examples
 
   tests:
     name: Fast test suite
