@@ -3,7 +3,7 @@
 
 The values of ``BASE_CONFIG`` (domain, physical scales, time step, solver,
 default coefficient laws) come from the script of the submitted manuscript
-(``Modele2DImpliciteV3.py``, A. Jacob de Cordemoy). The study overrides the
+(``legacy/Modele2DImpliciteV3.py``, A. Jacob de Cordemoy). The study overrides the
 grid, the mortality, the growth rates and the diffusion scale from
 ``config.toml`` (see :func:`studies.ecouves_a5.settings.build_parameters`).
 """

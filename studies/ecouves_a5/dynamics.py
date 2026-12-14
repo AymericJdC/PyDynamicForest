@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Steps 3 and 4: simulation of the trajectory and stand-level diagnostics."""
+"""Simulation of the trajectory and stand-level diagnostics."""
 
 from __future__ import annotations
 

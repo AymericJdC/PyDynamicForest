@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Step 1: completion of missing total heights.
+"""Completion of missing total heights.
 
 For each inventory, a log-DBH allometry ``h = b0 + b1 log(D)`` is fitted by
 least squares on the measured height--DBH pairs of plots A1, A2 and A5.
@@ -9,9 +9,6 @@ the centred residuals of the fit, each with weight ``w / m``. The completed
 sample therefore conserves stand density and carries the empirical residual
 distribution around the allometry. Heights reported as ``HbH``/``ht_vv`` are
 never used as total heights.
-
-This module ports the prototype script ``build_ecouves_regularized_targets.py`` (git history, version 1.0.0) (steps 1 to 5 of
-that script) into testable functions.
 """
 
 from __future__ import annotations
@@ -206,7 +203,7 @@ def complete_heights(
 
 
 def read_assigned_heights(path) -> pd.DataFrame:
-    """Read an assigned-height table (this module's or the November 2026 one)."""
+    """Read an assigned-height table (as written by :func:`complete_heights` or an equivalent table)."""
 
     df = pd.read_csv(path)
     if "is_missing" in df.columns:

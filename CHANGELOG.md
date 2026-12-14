@@ -29,7 +29,10 @@ Version prepared for the revised article.
   regression against the original script, fast solver, example, pipeline).
 - The reference outputs of the regression tests moved to
   `tests/data/reference_outputs/`, and the original script to
-  `legacy/DynamicForestModel_2D.py`.
+  `legacy/DynamicForestModel_2D.py`; the script of the submitted manuscript is
+  `legacy/Modele2DImpliciteV3.py`.
+- Minimum versions `numpy>=2.0` and `scipy>=1.12` (required by
+  `numpy.trapezoid` and `scipy.sparse.linalg.cg(rtol=...)`).
 
 ### Removed
 
@@ -38,6 +41,12 @@ Version prepared for the revised article.
   `scripts/article`), prototype scripts (`legacy/ecouves_prototype`), copies of
   the original script, `COMMANDS.md`, `README_refactor.md` and the tests of
   these modules. They remain available in version 1.0.0 (tag `v1.0.0`).
+- Unused functions: `solver.compute_transport_components_legacy`,
+  `diagnostics.legacy_top_height`, `diagnostics.proportional_top_height`,
+  `diagnostics.height_distribution`, `diagnostics.dbh_distribution`,
+  `observation_operators.joint_moment_summary`,
+  `observation_operators.height_marginal_density`; unused dependency
+  `openpyxl`.
 
 ## 1.0.0 — 2026-11-25
 
@@ -73,5 +82,6 @@ It reproduces the original script on reduced reference cases.
 ## 0.1.0 — 2026-06-09
 
 Original research script by Aymeric Jacob de Cordemoy
-(`DynamicForestModel_2D.py`), used for the initial submission of the article
-to the Journal of Mathematical Biology.
+(`DynamicForestModel_2D.py`), first version published in this repository. The
+script used for the initial submission of the article to the Journal of
+Mathematical Biology is `Modele2DImpliciteV3.py` (in `legacy/`).

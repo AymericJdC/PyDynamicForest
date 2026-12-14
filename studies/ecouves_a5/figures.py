@@ -1,8 +1,7 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Step 6: figures 1 to 3 of the article from regularised and simulated states.
+"""Figures 1 to 3 of the article from regularised and simulated states.
 
-Ported from the prototype script ``generate_ecouves_A5_regularized_figures.py`` (git history, version 1.0.0). The states are read
-from the pipeline outputs; target observables are recomputed from the
+The states are read from the pipeline outputs; target observables are recomputed from the
 regularised states with the same operators as the simulated ones.
 """
 from __future__ import annotations
@@ -75,7 +74,7 @@ def make_figures(target_dir: Path, simulation_dir: Path, output_dir: Path, param
     dbh_nodes = physical_dbh_nodes(parameters, unit="cm")
     quadrature_weights = product_trapezoidal_weights(parameters)
 
-    frozen_dir = Path(simulation_dir).resolve()
+    simulation_dir_path = Path(simulation_dir).resolve()
     target_dir = Path(target_dir).resolve()
     output_dir = Path(output_dir).resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -85,7 +84,7 @@ def make_figures(target_dir: Path, simulation_dir: Path, output_dir: Path, param
         for year in YEARS
     }
     simulation_paths = {
-        year: frozen_dir / f"simulated_state_{year}.npz"
+        year: simulation_dir_path / f"simulated_state_{year}.npz"
         for year in YEARS
     }
     for path in (*target_paths.values(), *simulation_paths.values()):
@@ -388,7 +387,7 @@ def make_figures(target_dir: Path, simulation_dir: Path, output_dir: Path, param
     )
     plt.close(fig)
 
-    # Export the recomputed target values for audit and later tables.
+    # Export the recomputed target values for the supplementary tables.
     rows = []
     for year in YEARS:
         for metric in target_summary[year]:
@@ -397,13 +396,13 @@ def make_figures(target_dir: Path, simulation_dir: Path, output_dir: Path, param
                     "year": year,
                     "metric": metric,
                     "regularized_target_value": target_summary[year][metric],
-                    "frozen_simulated_value": simulated_summary[year][metric],
+                    "simulated_value": simulated_summary[year][metric],
                     "simulation_minus_target": (
                         simulated_summary[year][metric] - target_summary[year][metric]
                     ),
                 }
             )
-    with (output_dir / "regularized_targets_vs_frozen_simulation.csv").open(
+    with (output_dir / "regularized_targets_vs_simulation.csv").open(
         "w", newline="", encoding="utf-8-sig"
     ) as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
@@ -416,16 +415,16 @@ def make_figures(target_dir: Path, simulation_dir: Path, output_dir: Path, param
 Comparison of the regularized empirical and simulated joint height-diameter distributions for the Écouves A5 stand in 1985, 1992, 1998, 2016, and 2020. The left column shows the regularized observations and the right column the corresponding simulated states. Colours represent the contribution of each numerical grid node to stand density after trapezoidal quadrature. All panels use the same logarithmic colour scale and physical axes; cells below the common display threshold of 10^-2 trees ha^-1 are left white. Blue curves below the joint distributions and orange curves to their right show the corresponding diameter and height marginals, respectively. A common scale is used for each type of marginal across all years and both columns.
 
 ## Figure 2
-Observed and simulated stand-level trajectories for the Écouves A5 inventories in 1985, 1992, 1998, 2016, and 2020: (a) stand density N, (b) basal area G, (c) arithmetic mean DBH D_m, (d) quadratic mean DBH D_g, (e) mean height H_m, and (f) dominant height H_0. Solid blue lines show the frozen simulated trajectory and open orange circles show quantities recomputed from the regularized observations. Dynamic parameters are unchanged from the frozen calibrated trajectory.
+Observed and simulated stand-level trajectories for the Écouves A5 inventories in 1985, 1992, 1998, 2016, and 2020: (a) stand density N, (b) basal area G, (c) arithmetic mean DBH D_m, (d) quadratic mean DBH D_g, (e) mean height H_m, and (f) dominant height H_0. Solid blue lines show the simulated trajectory and open orange circles show quantities recomputed from the regularized observations. Dynamic parameters are the calibrated values.
 
 ## Figure 3
-Structural diagnostics for the Écouves A5 inventories in 1985, 1992, 1998, 2016, and 2020: (a) DBH standard deviation sigma_D, (b) dominant-minus-mean height contrast H_0-H_m, and (c) height-DBH correlation rho_H,D. Solid blue lines show the frozen simulated trajectory and open orange circles show quantities recomputed from the regularized observations. The three diagnostics characterize diameter dispersion, vertical differentiation, and dependence between height and diameter, respectively.
+Structural diagnostics for the Écouves A5 inventories in 1985, 1992, 1998, 2016, and 2020: (a) DBH standard deviation sigma_D, (b) dominant-minus-mean height contrast H_0-H_m, and (c) height-DBH correlation rho_H,D. Solid blue lines show the simulated trajectory and open orange circles show quantities recomputed from the regularized observations. The three diagnostics characterize diameter dispersion, vertical differentiation, and dependence between height and diameter, respectively.
 """
     (output_dir / "figure_captions_regularized.md").write_text(captions, encoding="utf-8")
 
     manifest = {
         "purpose": "visual comparison of the regularised observations with the simulation",
-        "simulation_dir": str(frozen_dir),
+        "simulation_dir": str(simulation_dir_path),
         "regularized_target_dir": str(target_dir),
         "years": list(YEARS),
         "simulation_policy": "states written by the simulate step of the pipeline",

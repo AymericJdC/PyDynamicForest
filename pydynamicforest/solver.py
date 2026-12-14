@@ -4,16 +4,16 @@ Solver routines for PyDynamicForest.
 
 This module contains the time-stepping logic.
 
-At this stage, two one-step solvers are available:
+Two loop-based one-step solvers implement the scheme of the original
+script node by node:
 
     state_next = advance_one_step_dense_legacy(state, p)
     state_next = advance_one_step_sparse_legacy(state, p)
 
-The dense version reproduces the original legacy implementation using
-numpy.linalg.solve.
-
-The sparse version reproduces the same numerical scheme but assembles the
-implicit linear system as a sparse matrix and solves it with scipy.sparse.
+The dense version solves the implicit linear system with numpy.linalg.solve,
+as in the original script. The sparse version assembles the same system as a
+sparse matrix and solves it with scipy.sparse. Vectorised versions of the
+same scheme are in ``pydynamicforest.fast_solver``.
 
 The high-level simulation API is:
 
@@ -42,95 +42,6 @@ from pydynamicforest.types import (
     State,
     TimeSeries,
 )
-
-
-def compute_transport_components_legacy(
-    state: State,
-    p: Parameters,
-    derived,
-    fields: dict[str, np.ndarray],
-) -> dict[str, np.ndarray]:
-    """Return the separate legacy height and DBH transport divergences.
-
-    This diagnostic operator reproduces the same face velocities, status-
-    weighted upwind states, boundary omissions, and axis orientation as
-    :func:`compute_transport_legacy`. It does not replace the validated solver
-    pathway. The existing total transport remains computed by the original
-    legacy function, while this function exposes the two directional terms:
-
-        total = height + dbh
-
-    The returned arrays have the same shape and sign convention as the total
-    term used on the right-hand side ``U - dt * transport``.
-    """
-    U = state.U
-    J = derived.cumulative_distribution
-    S = derived.status_field
-    Ch = get_model_field(fields, "height_growth")
-    Cd = get_model_field(fields, "dbh_growth")
-    grid = p.numerics.grid
-    nx = grid.nx
-    ny = grid.ny
-    dx = grid.dx
-    dy = grid.dy
-    den = max(derived.total_mass, p.numerics.epsilon_zero_mass)
-
-    height_transport = np.zeros_like(U)
-    dbh_transport = np.zeros_like(U)
-
-    for i in range(nx):
-        for j in range(ny):
-            Sij = S[i, j]
-
-            height_flux_plus = 0.0
-            height_flux_minus = 0.0
-            dbh_flux_plus = 0.0
-            dbh_flux_minus = 0.0
-
-            if i < nx - 1:
-                height_face_velocity_plus = 0.5 * (Ch[i + 1, j] + Ch[i, j])
-                if height_face_velocity_plus >= 0.0:
-                    height_upwind_plus = Sij * U[i, j]
-                else:
-                    height_upwind_plus = (J[i + 1, j] / den) * U[i + 1, j]
-                height_flux_plus = height_face_velocity_plus * height_upwind_plus
-
-            if i > 0:
-                height_face_velocity_minus = 0.5 * (Ch[i, j] + Ch[i - 1, j])
-                if height_face_velocity_minus >= 0.0:
-                    height_upwind_minus = (J[i - 1, j] / den) * U[i - 1, j]
-                else:
-                    height_upwind_minus = Sij * U[i, j]
-                height_flux_minus = height_face_velocity_minus * height_upwind_minus
-
-            if j < ny - 1:
-                dbh_face_velocity_plus = 0.5 * (Cd[i, j + 1] + Cd[i, j])
-                if dbh_face_velocity_plus >= 0.0:
-                    dbh_upwind_plus = Sij * U[i, j]
-                else:
-                    dbh_upwind_plus = (J[i, j + 1] / den) * U[i, j + 1]
-                dbh_flux_plus = dbh_face_velocity_plus * dbh_upwind_plus
-
-            if j > 0:
-                dbh_face_velocity_minus = 0.5 * (Cd[i, j] + Cd[i, j - 1])
-                if dbh_face_velocity_minus >= 0.0:
-                    dbh_upwind_minus = (J[i, j - 1] / den) * U[i, j - 1]
-                else:
-                    dbh_upwind_minus = Sij * U[i, j]
-                dbh_flux_minus = dbh_face_velocity_minus * dbh_upwind_minus
-
-            height_transport[i, j] = (
-                height_flux_plus - height_flux_minus
-            ) / dx
-            dbh_transport[i, j] = (
-                dbh_flux_plus - dbh_flux_minus
-            ) / dy
-
-    return {
-        "height": height_transport,
-        "dbh": dbh_transport,
-        "total": height_transport + dbh_transport,
-    }
 
 
 def compute_transport_legacy(
@@ -788,7 +699,7 @@ def should_save_observation(
     age_tolerance: float,
 ) -> bool:
     """
-    Decide whether a State should be saved as a observation.
+    Decide whether a State should be saved as an observation.
 
     A observation is saved if the state age is close to one of the requested
     observation ages defined in c.output.observation_ages.
@@ -878,8 +789,8 @@ def simulate(
     c:
         Simulation context.
     max_steps:
-        Optional maximum number of time steps. This is useful during refactoring
-        to run short simulations without executing the full legacy configuration.
+        Optional maximum number of time steps, to run a short simulation
+        without executing the full configuration.
     solver_name:
             Optional solver override:
                 - "dense"

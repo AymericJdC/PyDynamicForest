@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Step 2: regularised height--DBH observations on the model grid.
+"""Regularised height--DBH observations on the model grid.
 
 Each height--DBH record of the assigned-height table is spread over the grid
 nodes with a tensor-product triangular kernel whose half-widths are fixed in

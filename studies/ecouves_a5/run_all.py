@@ -3,7 +3,7 @@
 
 Usage, from the repository root::
 
-    python -m studies.ecouves_a5.run_all --data-dir DATA --output-dir OUT
+    python -m studies.ecouves_a5.run_all --config CONFIG.toml --data-dir DATA --output-dir OUT
 
 Steps, in order (each reads the outputs of the previous ones in OUT, so a run
 can be resumed with ``--from``):

@@ -95,14 +95,3 @@ def build_parameters(
     cfg["model"]["height_growth"]["physical_rate"] = float(height_growth_rate)
     cfg["model"]["diffusion"]["value"] = cfg["model"]["diffusion"]["value"] * float(diffusion_scale)
     return build_model_parameters(cfg)
-
-
-def parameters_from_config(config: StudyConfig, grid_nodes: int | None = None, **changes):
-    m = {**config.model, **changes}
-    return build_parameters(
-        grid_nodes or m["grid_nodes"],
-        m["mortality"],
-        m["dbh_growth_rate"],
-        m["height_growth_rate"],
-        m.get("diffusion_scale", 1.0),
-    )

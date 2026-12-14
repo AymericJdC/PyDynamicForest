@@ -121,10 +121,10 @@ large grids).
     studies/ecouves_a5/    reproducible pipeline of the article
     examples/              example of use of the model
     tests/                 test suite
-    legacy/                original script of the model, kept unchanged
+    legacy/                original scripts of the model, kept unchanged
 
-The development versions, notes and audits that led to this version are kept
-in version 1.0.0 (tag `v1.0.0`).
+The development versions and notes that led to this version are kept in
+version 1.0.0 (tag `v1.0.0`).
 
 ## Tests
 

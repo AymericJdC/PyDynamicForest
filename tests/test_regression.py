@@ -80,7 +80,7 @@ def parse_legacy_short_outputs(path: Path) -> dict[str, float]:
     return values
 
 
-def test_refactored_short_run_matches_legacy_short_reference():
+def test_package_short_run_matches_legacy_short_reference():
     legacy = parse_legacy_short_outputs(SHORT_OUTPUT_PATH)
 
     x0 = build_initial_condition()
@@ -92,7 +92,7 @@ def test_refactored_short_run_matches_legacy_short_reference():
     U_final = results.final_state.U
     grid = p.numerics.grid
 
-    refactored = {
+    package = {
         "top_height_final": top_height(U_final, p),
         "basal_area_final": basal_area(U_final, p),
         "final_mass": legacy_mass(U_final, p),
@@ -104,28 +104,28 @@ def test_refactored_short_run_matches_legacy_short_reference():
     assert np.isclose(results.final_state.age, 18.51)
 
     assert np.isclose(
-        refactored["top_height_final"],
+        package["top_height_final"],
         legacy["top_height_final"],
         rtol=1e-10,
         atol=1e-10,
     )
 
     assert np.isclose(
-        refactored["basal_area_final"],
+        package["basal_area_final"],
         legacy["basal_area_final"],
         rtol=1e-10,
         atol=1e-10,
     )
 
     assert np.isclose(
-        refactored["final_mass"],
+        package["final_mass"],
         legacy["final_mass"],
         rtol=1e-10,
         atol=1e-10,
     )
 
     assert np.isclose(
-        refactored["minimum_U"],
+        package["minimum_U"],
         legacy["minimum_U"],
         rtol=1e-10,
         atol=1e-10,
@@ -187,7 +187,7 @@ def parse_legacy_reduced_outputs(path: Path) -> dict[str, float]:
 @pytest.mark.slow
 def test_sparse_reduced_run_matches_legacy_reduced_reference():
     """
-    Run the full reduced baseline case with the sparse refactored solver
+    Run the full reduced baseline case with the sparse package solver
     and compare key scalar outputs against the reduced legacy reference.
 
     This test is marked as slow because it runs the full reduced simulation:
@@ -214,7 +214,7 @@ def test_sparse_reduced_run_matches_legacy_reduced_reference():
     U_final = results.final_state.U
     grid = p.numerics.grid
 
-    refactored = {
+    package = {
         "top_height_final": top_height(U_final, p),
         "basal_area_final": basal_area(U_final, p),
         "final_mass": legacy_mass(U_final, p),
@@ -226,28 +226,28 @@ def test_sparse_reduced_run_matches_legacy_reduced_reference():
     assert np.isclose(results.final_state.age, c.final_age)
 
     assert np.isclose(
-        refactored["top_height_final"],
+        package["top_height_final"],
         legacy["top_height_final"],
         rtol=1e-10,
         atol=1e-10,
     )
 
     assert np.isclose(
-        refactored["basal_area_final"],
+        package["basal_area_final"],
         legacy["basal_area_final"],
         rtol=1e-10,
         atol=1e-10,
     )
 
     assert np.isclose(
-        refactored["final_mass"],
+        package["final_mass"],
         legacy["final_mass"],
         rtol=1e-10,
         atol=1e-10,
     )
 
     assert np.isclose(
-        refactored["minimum_U"],
+        package["minimum_U"],
         legacy["minimum_U"],
         rtol=1e-10,
         atol=1e-240,

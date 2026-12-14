@@ -84,7 +84,7 @@ class StatusModel:
     """
     Description of the social status / dominance model.
 
-    In the current prototype, the status is based on a cumulative
+    The status is based on a cumulative
     distribution J normalized by the total population mass.
     """
 
