@@ -12,11 +12,11 @@ license = { text = "LGPL-3.0-or-later" }
 
 authors = [
     { name = "Aymeric Jacob de Cordemoy" },
-    { name = "Julien SAINTE-MARIE" }
+    { name = "Julien Sainte-Marie" }
 ]
 
 maintainers = [
-    { name = "Julien SAINTE-MARIE" }
+    { name = "Julien Sainte-Marie" }
 ]
 
 keywords = [
