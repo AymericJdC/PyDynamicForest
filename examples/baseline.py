@@ -60,11 +60,10 @@ BASELINE_CONFIG = {
             "description": "Status based on the normalized cumulative distribution.",
         },
     },
-    # matrix_storage selects the solver: "sparse" or "dense" (small grids only).
+    # Linear solver of the implicit step: "direct" (sparse LU) or "cg"
+    # (conjugate gradient, for large grids).
     "solver": {
-        "scheme_name": "legacy_semi_implicit_sparse_reduced",
-        "matrix_storage": "sparse",
-        "linear_solver": "scipy.sparse.linalg.spsolve",
+        "linear_solver": "direct",
         "model_field_evaluation": "legacy",
         "epsilon_zero_mass": 1e-15,
         "positivity_tolerance": 1e-12,

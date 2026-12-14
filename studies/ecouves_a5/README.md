@@ -170,7 +170,7 @@ article (Tables S1–S4, S6 and S7) to a relative difference below 1e-13.
 - `dataset.py`: export of the published dataset from the source files.
 - `heights.py`: allometry and completion of missing heights.
 - `regularise.py`: grid-independent triangular-kernel regularisation.
-- `dynamics.py`: simulation (`pydynamicforest.fast_solver.ConstantCoefficientStepper`) and diagnostics.
+- `dynamics.py`: simulation (`pydynamicforest.scheme.ConstantCoefficientStepper`) and diagnostics.
 - `calibration.py`: sequential calibration of `K` and `c_phi`.
 - `completion.py`: sensitivity to the completion of missing heights.
 - `bootstrap.py`: sampling uncertainty of the regularised observations.

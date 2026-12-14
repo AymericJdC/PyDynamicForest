@@ -9,6 +9,9 @@ Version prepared for the revised article.
 
 ### Added
 
+- CFL number of the transport (`scheme.cfl_number`); `simulate` and
+  `ConstantCoefficientStepper` warn when it exceeds 1.
+- `docs/model.md`: continuous model, discrete scheme, observation operators.
 - Published Écouves A5 dataset: `studies/ecouves_a5/dataset.py` exports the
   tree inventories and measured heights from the source files, and the
   pipeline reads them through `[data] trees` and `[data] measured_heights`,
@@ -31,6 +34,16 @@ Version prepared for the revised article.
   `tests/data/reference_outputs/`, and the original script to
   `legacy/DynamicForestModel_2D.py`; the script of the submitted manuscript is
   `legacy/Modele2DImpliciteV3.py`.
+- One implementation of the scheme in the package,
+  `pydynamicforest/scheme.py` (formerly `fast_solver.py`): `simulate` uses it
+  with `linear_solver="direct"` or `"cg"` (the options `solver_name` and
+  `matrix_storage`, and the loop solvers `dense`/`sparse`, are removed). The
+  loop implementation that follows the original script node by node moved to
+  `tests/reference_scheme.py`, where the tests compare both.
+- The time series of `simulate` are the stand variables of the article:
+  `stand_density`, `basal_area`, `dominant_height` (100 largest-DBH stems per
+  hectare, continuous operator) and `minimum_density` (formerly `total_mass`,
+  `legacy_mass`, `top_height` on rectangles, `basal_area`).
 - Minimum versions `numpy>=2.0` and `scipy>=1.12` (required by
   `numpy.trapezoid` and `scipy.sparse.linalg.cg(rtol=...)`).
 

@@ -5,17 +5,11 @@
 import numpy as np
 
 from examples.baseline import build_context, build_initial_condition, build_parameters
-from pydynamicforest.diagnostics import (
-    basal_area,
-    legacy_mass,
-    mass_diagnostics,
-    minimum_density,
-    top_height,
-    total_mass,
-    trapezoidal_mass,
-)
+from pydynamicforest.diagnostics import minimum_density, state_diagnostics
 from pydynamicforest.initial_conditions import build_initial_state
 from pydynamicforest.numerics import integrate_2d_trapezoidal, trapezoidal_weights_2d
+from pydynamicforest.observation_operators import basal_area_consistent, stand_density
+from tests.reference_scheme import legacy_basal_area, legacy_mass
 
 
 def test_trapezoidal_weights_2d_shape_and_values():
@@ -73,42 +67,28 @@ def test_integrate_linear_field_on_unit_square():
     assert np.isclose(integral, 1.0)
 
 
-def test_initial_mass_conventions_are_explicit():
+def test_initial_stand_density_and_mass_conventions():
     x0 = build_initial_condition()
     p = build_parameters()
     c = build_context()
 
     state0 = build_initial_state(x0, p, c)
 
-    trap_mass = trapezoidal_mass(state0.U, p)
+    assert np.isclose(stand_density(state0.U, p), x0.mass_target)
+    # formula of the original script (right Riemann sum), used for regression
     leg_mass = legacy_mass(state0.U, p)
-    default_mass = total_mass(state0.U, p)
-
-    assert np.isclose(trap_mass, x0.mass_target)
-    assert np.isclose(default_mass, trap_mass)
-
     assert leg_mass > 0.0
     assert not np.isnan(leg_mass)
 
 
-def test_mass_diagnostics_contains_expected_keys():
+def test_basal_area_matches_original_formula():
     x0 = build_initial_condition()
     p = build_parameters()
     c = build_context()
 
     state0 = build_initial_state(x0, p, c)
 
-    diagnostics = mass_diagnostics(state0.U, p)
-
-    assert set(diagnostics.keys()) == {
-        "trapezoidal_mass",
-        "legacy_mass",
-        "absolute_difference",
-    }
-
-    assert diagnostics["trapezoidal_mass"] > 0.0
-    assert diagnostics["legacy_mass"] > 0.0
-    assert diagnostics["absolute_difference"] >= 0.0
+    assert np.isclose(basal_area_consistent(state0.U, p), legacy_basal_area(state0.U, p), rtol=1e-12)
 
 
 def test_initial_state_diagnostics_are_valid():
@@ -117,13 +97,11 @@ def test_initial_state_diagnostics_are_valid():
     c = build_context()
 
     state0 = build_initial_state(x0, p, c)
+    d = state_diagnostics(state0, p)
 
-    mass = total_mass(state0.U, p)
-    ba = basal_area(state0.U, p)
-    htop = top_height(state0.U, p)
-    min_u = minimum_density(state0.U)
-
-    assert abs(mass - x0.mass_target) < 1e-8
-    assert ba >= 0.0
-    assert 0.0 <= htop <= p.model.physical_scales.height_scale
-    assert min_u >= -p.numerics.positivity_tolerance
+    assert set(d) == {"time", "age", "stand_density", "basal_area", "dominant_height", "minimum_density"}
+    assert abs(d["stand_density"] - x0.mass_target) < 1e-8
+    assert d["basal_area"] >= 0.0
+    assert 0.0 <= d["dominant_height"] <= p.model.physical_scales.height_scale
+    assert d["minimum_density"] == minimum_density(state0.U)
+    assert d["minimum_density"] >= -p.numerics.positivity_tolerance

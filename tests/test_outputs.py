@@ -95,7 +95,6 @@ def test_simulate_saves_only_requested_observation_ages():
         p,
         c,
         max_steps=10,
-        solver_name="sparse",
     )
 
     observation_ages = [observation.age for observation in results.observations]
@@ -133,7 +132,6 @@ def test_simulate_saves_full_trajectory_when_requested():
         p,
         c,
         max_steps=10,
-        solver_name="sparse",
     )
 
     # Initial state + 10 time steps
@@ -153,7 +151,6 @@ def test_save_simulation_results_creates_expected_files(tmp_path):
         p,
         c,
         max_steps=2,
-        solver_name="sparse",
     )
 
     files = save_simulation_results(results, tmp_path)
@@ -178,7 +175,7 @@ def test_save_simulation_results_creates_expected_files(tmp_path):
     metadata_content = files["metadata"].read_text(encoding="utf-8")
     summary_content = files["summary"].read_text(encoding="utf-8")
 
-    assert "time,age,total_mass,legacy_mass" in time_series_content
+    assert "time,age,stand_density,basal_area,dominant_height,minimum_density" in time_series_content
     assert "baseline_gaussian_initial_condition" in metadata_content
     assert "PyDynamicForest simulation summary" in summary_content
 
@@ -196,7 +193,6 @@ def test_save_simulation_results_exports_observations_npz(tmp_path):
         p,
         c,
         max_steps=10,
-        solver_name="sparse",
     )
 
     files = save_simulation_results(results, tmp_path)
@@ -256,7 +252,6 @@ def test_load_observation_npz(tmp_path):
         p,
         c,
         max_steps=10,
-        solver_name="sparse",
     )
 
     files = save_simulation_results(results, tmp_path)
@@ -291,7 +286,6 @@ def test_load_observations_npz_dir(tmp_path):
         p,
         c,
         max_steps=10,
-        solver_name="sparse",
     )
 
     save_simulation_results(results, tmp_path)
@@ -406,11 +400,10 @@ def make_fake_time_series():
     return {
         "time": [0.0, 1.0, 2.0],
         "age": [18.0, 19.0, 20.0],
-        "total_mass": [2000.0, 1800.0, 1600.0],
-        "legacy_mass": [1990.0, 1790.0, 1590.0],
-        "minimum_density": [0.0, 1e-10, 1e-9],
-        "top_height": [10.0, 12.0, 14.0],
+        "stand_density": [2000.0, 1800.0, 1600.0],
         "basal_area": [20.0, 25.0, 30.0],
+        "dominant_height": [10.0, 12.0, 14.0],
+        "minimum_density": [0.0, 1e-10, 1e-9],
     }
 
 def test_plot_time_series_metric_creates_file(tmp_path):
@@ -418,7 +411,7 @@ def test_plot_time_series_metric_creates_file(tmp_path):
 
     figure_path = plot_time_series_metric(
         time_series,
-        metric_key="total_mass",
+        metric_key="stand_density",
         output_dir=tmp_path,
         x_key="age",
     )
@@ -438,11 +431,10 @@ def test_plot_standard_time_series_creates_expected_files(tmp_path):
     )
 
     assert set(figures.keys()) == {
-        "total_mass",
-        "legacy_mass",
-        "minimum_density",
-        "top_height",
+        "stand_density",
         "basal_area",
+        "dominant_height",
+        "minimum_density",
     }
 
     for figure_path in figures.values():

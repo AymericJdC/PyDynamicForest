@@ -5,7 +5,6 @@ from dataclasses import replace
 from types import SimpleNamespace
 
 import numpy as np
-import pytest
 
 from examples.baseline import (
     build_context,
@@ -20,12 +19,8 @@ from pydynamicforest.model import (
     evaluate_model_fields,
     evaluate_state_model_fields,
 )
-from pydynamicforest.solver import (
-    evaluate_model_fields_for_solver,
-    get_model_field,
-    model_fields_to_legacy_dict,
-    simulate,
-)
+from pydynamicforest.scheme import evaluate_model_fields_for_step as evaluate_model_fields_for_solver
+from pydynamicforest.solver import simulate
 from pydynamicforest.types import CoefficientLaw, ModelFields
 
 
@@ -612,10 +607,9 @@ def test_short_simulation_matches_between_legacy_and_state_model_field_modes():
     )
 
     time_series_fields = [
-        "total_mass",
-        "legacy_mass",
+        "stand_density",
         "minimum_density",
-        "top_height",
+        "dominant_height",
         "basal_area",
     ]
 
@@ -633,90 +627,3 @@ def test_short_simulation_matches_between_legacy_and_state_model_field_modes():
             rtol=1e-12,
             atol=1e-14,
         )
-
-
-def test_get_model_field_from_legacy_dict():
-    fields = {
-        "diffusion": np.ones((2, 3)) * 0.1,
-        "mortality": np.ones((2, 3)) * 0.2,
-    }
-
-    assert np.allclose(
-        get_model_field(fields, "diffusion"),
-        np.ones((2, 3)) * 0.1,
-    )
-
-    assert np.allclose(
-        get_model_field(fields, "mortality"),
-        np.ones((2, 3)) * 0.2,
-    )
-
-
-def test_get_model_field_from_model_fields():
-    fields = ModelFields(
-        diffusion=np.ones((2, 3)) * 0.1,
-        mortality=np.ones((2, 3)) * 0.2,
-        height_growth=np.ones((2, 3)) * 0.3,
-        dbh_growth=np.ones((2, 3)) * 0.4,
-        status=np.ones((2, 3)) * 0.5,
-    )
-
-    assert np.allclose(
-        get_model_field(fields, "diffusion"),
-        np.ones((2, 3)) * 0.1,
-    )
-
-    assert np.allclose(
-        get_model_field(fields, "height_growth"),
-        np.ones((2, 3)) * 0.3,
-    )
-
-    assert np.allclose(
-        get_model_field(fields, "status"),
-        np.ones((2, 3)) * 0.5,
-    )
-
-
-def test_get_model_field_unknown_field_raises():
-    fields = ModelFields(
-        diffusion=np.ones((2, 2)),
-        mortality=np.ones((2, 2)),
-        height_growth=np.ones((2, 2)),
-        dbh_growth=np.ones((2, 2)),
-    )
-
-    with pytest.raises(KeyError, match="Unknown model field"):
-        get_model_field(fields, "unknown")
-
-
-def test_model_fields_to_legacy_dict_accepts_legacy_dict():
-    fields = {
-        "diffusion": np.ones((2, 2)) * 0.1,
-        "mortality": np.ones((2, 2)) * 0.2,
-        "height_growth": np.ones((2, 2)) * 0.3,
-        "dbh_growth": np.ones((2, 2)) * 0.4,
-        "status": None,
-    }
-
-    converted = model_fields_to_legacy_dict(fields)
-
-    assert converted is fields
-
-
-def test_model_fields_to_legacy_dict_converts_model_fields():
-    fields = ModelFields(
-        diffusion=np.ones((2, 2)) * 0.1,
-        mortality=np.ones((2, 2)) * 0.2,
-        height_growth=np.ones((2, 2)) * 0.3,
-        dbh_growth=np.ones((2, 2)) * 0.4,
-        status=np.ones((2, 2)) * 0.5,
-    )
-
-    converted = model_fields_to_legacy_dict(fields)
-
-    assert isinstance(converted, dict)
-    assert np.allclose(converted["diffusion"], fields.diffusion)
-    assert np.allclose(converted["mortality"], fields.mortality)
-    assert np.allclose(converted["height_growth"], fields.height_growth)
-    assert np.allclose(converted["dbh_growth"], fields.dbh_growth)
-    assert np.allclose(converted["status"], fields.status)

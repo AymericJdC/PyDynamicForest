@@ -80,8 +80,8 @@ $$
 The conserved sum gives the same weight to every node, whereas $N$ and the
 diagnostics use the trapezoidal rule (half weights on the boundary). The two
 differ by $O(\Delta x)$ when the density is not negligible on the boundary.
-`legacy_mass` ($\Delta x\,\Delta y\sum_{i,j\ge 1} U_{ij}$) reproduces the
-formula of the original script and is used only by the regression tests.
+The original script prints the right Riemann sum $\Delta x\,\Delta y\sum_{i,j\ge 1} U_{ij}$;
+it is computed only in the regression tests (`tests/reference_scheme.py`).
 
 ## Initial condition
 

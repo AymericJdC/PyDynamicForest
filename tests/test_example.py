@@ -10,4 +10,4 @@ def test_short_example_writes_results_and_figures(tmp_path):
     assert (tmp_path / "time_series.csv").is_file()
     assert len(list((tmp_path / "observations").glob("*.npz"))) == 3
     assert (tmp_path / "figures" / "comparisons" / "height_distributions_comparison.png").is_file()
-    assert (tmp_path / "figures" / "time_series" / "top_height_vs_age.png").is_file()
+    assert (tmp_path / "figures" / "time_series" / "dominant_height_vs_age.png").is_file()

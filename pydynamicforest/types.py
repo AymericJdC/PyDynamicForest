@@ -169,9 +169,7 @@ class NumericalParameters:
 
     grid: GridDefinition
     time: TimeDiscretization
-    scheme_name: str = "semi_implicit_diffusion_reaction_explicit_upwind_transport"
-    matrix_storage: str = "dense"
-    linear_solver: str = "numpy.linalg.solve"
+    linear_solver: str = "direct"
     model_field_evaluation: str = "legacy"
     epsilon_zero_mass: float = 1e-15
     positivity_tolerance: float = 1e-12
@@ -288,10 +286,9 @@ class TimeSeries:
 
     times: list[float] = field(default_factory=list)
     ages: list[float] = field(default_factory=list)
-    total_mass: list[float] = field(default_factory=list)
-    legacy_mass: list[float] = field(default_factory=list)
-    top_height: list[float] = field(default_factory=list)
+    stand_density: list[float] = field(default_factory=list)
     basal_area: list[float] = field(default_factory=list)
+    dominant_height: list[float] = field(default_factory=list)
     minimum_density: list[float] = field(default_factory=list)
 
 
@@ -307,5 +304,4 @@ class SimulationResults:
     final_state: State
     observations: list[State] = field(default_factory=list)
     time_series: TimeSeries = field(default_factory=TimeSeries)
-    diagnostics: list[str] = field(default_factory=list)
     metadata: dict[str, Any] = field(default_factory=dict)

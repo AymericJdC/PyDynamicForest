@@ -1,8 +1,7 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Vectorised implementation of the legacy semi-implicit scheme.
+"""Semi-implicit finite-volume scheme of the model.
 
-The functions of this module reproduce, without Python loops, the numerical
-scheme implemented by :mod:`pydynamicforest.solver`:
+One time step from ``U^n`` (see ``docs/model.md``):
 
 - explicit first-order upwind transport of ``S[u] u`` with arithmetic face
   velocities and no flux through the boundary of the size domain;
@@ -17,53 +16,30 @@ therefore symmetric positive definite, so the system can be solved either
 directly (``spsolve``) or by the conjugate gradient method with a Jacobi
 preconditioner.
 
-The legacy loop implementations remain the regression reference: the tests
-compare every operator of this module with its legacy counterpart.
+:class:`ConstantCoefficientStepper` performs the same step for time-independent
+coefficient fields, assembling the constant part of the matrix once; it is
+used by the article pipeline. The tests compare this module with a loop-based
+implementation that follows the original script node by node
+(``tests/reference_scheme.py``).
 """
 
 from __future__ import annotations
+
+import warnings
 
 import numpy as np
 import scipy.sparse as sp
 from scipy.sparse.linalg import LinearOperator, cg, spsolve
 
-from pydynamicforest.model import evaluate_model_fields
-from pydynamicforest.numerics import compute_status_field
-from pydynamicforest.types import DerivedQuantities, Parameters, State
+from pydynamicforest.model import evaluate_model_fields, evaluate_state_model_fields
+from pydynamicforest.numerics import (
+    compute_derived_quantities,
+    compute_status_field,
+    cumulative_integral_2d_trapezoidal,
+)
+from pydynamicforest.types import DerivedQuantities, Parameters, SimulationContext, State
 
 LINEAR_SOLVERS = ("direct", "cg")
-
-
-def cumulative_integral_2d_trapezoidal_vectorised(
-    U: np.ndarray,
-    dx: float,
-    dy: float,
-) -> np.ndarray:
-    """Cumulative 2D trapezoidal integral, equal to the legacy recursion.
-
-    ``J[i, j]`` is the sum of the trapezoidal cell integrals over
-    ``[x_0, x_i] x [y_0, y_j]``; the first row and column are zero.
-    """
-
-    cell = 0.25 * dx * dy * (U[1:, 1:] + U[:-1, 1:] + U[1:, :-1] + U[:-1, :-1])
-    J = np.zeros_like(U, dtype=float)
-    J[1:, 1:] = np.cumsum(np.cumsum(cell, axis=0), axis=1)
-    return J
-
-
-def compute_derived_quantities_vectorised(state: State, p: Parameters) -> DerivedQuantities:
-    """Vectorised counterpart of :func:`pydynamicforest.numerics.compute_derived_quantities`."""
-
-    grid = p.numerics.grid
-    J = cumulative_integral_2d_trapezoidal_vectorised(state.U, grid.dx, grid.dy)
-    total_mass = float(J[-1, -1])
-    S = compute_status_field(J, total_mass, p.numerics.epsilon_zero_mass)
-    return DerivedQuantities(
-        cumulative_distribution=J,
-        status_field=S,
-        total_mass=total_mass,
-        minimum_density=float(np.min(state.U)),
-    )
 
 
 def _field(fields, name: str) -> np.ndarray:
@@ -72,13 +48,13 @@ def _field(fields, name: str) -> np.ndarray:
     return getattr(fields, name)
 
 
-def compute_transport_vectorised(
+def compute_transport(
     state: State,
     p: Parameters,
     derived: DerivedQuantities,
     fields,
 ) -> np.ndarray:
-    """Explicit upwind transport divergence, equal to ``compute_transport_legacy``.
+    """Explicit upwind transport divergence of ``S u``.
 
     At the face between nodes ``k`` and ``k + 1`` of an axis, the velocity is
     the arithmetic mean of the nodal velocities and the transported quantity
@@ -106,30 +82,23 @@ def compute_transport_vectorised(
     return transport
 
 
-def assemble_sparse_system_vectorised(
+def assemble_system(
     state: State,
     p: Parameters,
     derived: DerivedQuantities,
     fields_next,
     transport: np.ndarray,
-    *,
-    diffusion_factor: float = 1.0,
-    mortality_factor: float = 1.0,
 ) -> tuple[sp.csr_matrix, np.ndarray]:
-    """Assemble ``A U^{n+1} = b``, equal to ``assemble_sparse_legacy_system``.
+    """Assemble ``A U^{n+1} = b`` (implicit diffusion and mortality).
 
-    Unknowns are ordered as in the legacy code, ``row = i * ny + j``.
+    Unknowns are ordered as ``row = i * ny + j``.
     """
-
-    for name, value in (("diffusion_factor", diffusion_factor), ("mortality_factor", mortality_factor)):
-        if not np.isfinite(value) or value < 0.0:
-            raise ValueError(f"{name} must be a finite non-negative number.")
 
     grid = p.numerics.grid
     nx, ny, dx, dy = grid.nx, grid.ny, grid.dx, grid.dy
     dt = p.numerics.time.dt
-    D = float(diffusion_factor) * np.asarray(_field(fields_next, "diffusion"), dtype=float)
-    K = float(mortality_factor) * np.asarray(_field(fields_next, "mortality"), dtype=float)
+    D = np.asarray(_field(fields_next, "diffusion"), dtype=float)
+    K = np.asarray(_field(fields_next, "mortality"), dtype=float)
     S = derived.status_field
 
     aE = np.zeros((nx, ny))
@@ -184,28 +153,66 @@ def solve_linear_system(
     raise ValueError(f"Unknown linear solver: {method}. Expected one of {LINEAR_SOLVERS}.")
 
 
-def advance_one_step_vectorised(
+def cfl_number(p: Parameters, t: float = 0.0) -> float:
+    """CFL number of the explicit transport at time ``t``.
+
+    ``dt * max_ij [(v+_{i+1/2} + v-_{i-1/2}) / dx + (w+_{j+1/2} + w-_{j-1/2}) / dy]``
+    with the face velocities of the scheme and ``S <= 1``. The density stays
+    non-negative if this number is at most 1.
+    """
+
+    fields = evaluate_model_fields(p, t)
+    grid = p.numerics.grid
+    Ch = np.asarray(_field(fields, "height_growth"), dtype=float)
+    Cd = np.asarray(_field(fields, "dbh_growth"), dtype=float)
+    vx = 0.5 * (Ch[1:, :] + Ch[:-1, :])
+    vy = 0.5 * (Cd[:, 1:] + Cd[:, :-1])
+    out = np.zeros(Ch.shape)
+    out[:-1, :] += np.maximum(vx, 0.0) / grid.dx
+    out[1:, :] += np.maximum(-vx, 0.0) / grid.dx
+    out[:, :-1] += np.maximum(vy, 0.0) / grid.dy
+    out[:, 1:] += np.maximum(-vy, 0.0) / grid.dy
+    return float(p.numerics.time.dt * out.max())
+
+
+def evaluate_model_fields_for_step(
+    state: State,
+    p: Parameters,
+    context: SimulationContext | None = None,
+):
+    """Coefficient fields used for the transport of the current step.
+
+    ``p.numerics.model_field_evaluation`` selects how the laws are evaluated:
+    ``"legacy"`` calls them with ``(t, h, d)``; ``"state"`` also passes the
+    current state (see :func:`pydynamicforest.model.evaluate_state_model_fields`).
+    """
+
+    mode = getattr(p.numerics, "model_field_evaluation", "legacy")
+    if mode == "legacy":
+        return evaluate_model_fields(p, state.time)
+    if mode == "state":
+        return evaluate_state_model_fields(p, state, derived=None, context=context)
+    raise ValueError(f"Unknown model_field_evaluation mode: {mode}. Expected 'legacy' or 'state'.")
+
+
+def advance_one_step(
     state: State,
     p: Parameters,
     linear_solver: str = "direct",
 ) -> State:
-    """Advance one time step with the vectorised scheme.
+    """Advance one time step.
 
-    Same time levels as ``advance_one_step_sparse_legacy``: transport and
-    status at the current state, diffusion and mortality fields at
-    ``t + dt``. The transport fields are evaluated with the same helper as the
-    legacy solver, so that state-dependent model fields remain supported.
+    Transport and status at the current state, diffusion and mortality fields
+    at ``t + dt``.
     """
-
-    from pydynamicforest.solver import evaluate_model_fields_for_solver
 
     dt = p.numerics.time.dt
     t_next = state.time + dt
-    derived = compute_derived_quantities_vectorised(state, p)
-    fields_current = evaluate_model_fields_for_solver(state, p)
+    derived = compute_derived_quantities(state, p)
+    fields_current = evaluate_model_fields_for_step(state, p)
     fields_next = evaluate_model_fields(p, t_next)
-    transport = compute_transport_vectorised(state, p, derived, fields_current)
-    A, b = assemble_sparse_system_vectorised(state, p, derived, fields_next, transport)
+    transport = compute_transport(state, p, derived, fields_current)
+    A, b = assemble_system(state, p, derived, fields_next, transport)
     U_next = solve_linear_system(A, b, method=linear_solver, x0=state.U.ravel())
     return State(
         time=t_next,
@@ -215,25 +222,13 @@ def advance_one_step_vectorised(
     )
 
 
-def advance_one_step_vectorised_direct(state: State, p: Parameters) -> State:
-    """Vectorised step with a direct sparse solve."""
-
-    return advance_one_step_vectorised(state, p, linear_solver="direct")
-
-
-def advance_one_step_vectorised_cg(state: State, p: Parameters) -> State:
-    """Vectorised step with Jacobi-preconditioned conjugate gradient."""
-
-    return advance_one_step_vectorised(state, p, linear_solver="cg")
-
-
 class ConstantCoefficientStepper:
     """Vectorised stepper for time-independent model fields.
 
     The face velocities and the diffusion part of the implicit matrix are
     assembled once; each step only updates the status, the transport term and
     the mortality diagonal. With ``height_status_exponent = 1`` a step is
-    identical to :func:`advance_one_step_vectorised` (tested). Other exponents
+    identical to :func:`advance_one_step` (tested). Other exponents
     replace ``S`` by ``S**gamma`` in the height component of the transport
     only, for sensitivity analyses; ``gamma < 1`` is not Lipschitz at ``S = 0``
     and lies outside the analysed class of models.
@@ -261,7 +256,7 @@ class ConstantCoefficientStepper:
             later = evaluate_model_fields(p, p.numerics.time.dt * max(p.numerics.time.n_steps, 1))
             for name in ("diffusion", "mortality", "height_growth", "dbh_growth"):
                 if not np.array_equal(_field(fields, name), _field(later, name)):
-                    raise ValueError(f"model field '{name}' depends on time; use advance_one_step_vectorised.")
+                    raise ValueError(f"model field '{name}' depends on time; use advance_one_step.")
         Ch, Cd = _field(fields, "height_growth"), _field(fields, "dbh_growth")
         self.mortality = np.asarray(_field(fields, "mortality"), dtype=float)
         self.sum_x = Ch[1:, :] + Ch[:-1, :]
@@ -270,11 +265,18 @@ class ConstantCoefficientStepper:
         dummy = State(time=0.0, age=0.0, U=zero, step_index=0)
         derived0 = DerivedQuantities(cumulative_distribution=zero, status_field=zero, total_mass=0.0, minimum_density=0.0)
         no_mortality = dict(diffusion=_field(fields, "diffusion"), mortality=np.zeros_like(zero))
-        A0, _ = assemble_sparse_system_vectorised(dummy, p, derived0, no_mortality, zero)
+        A0, _ = assemble_system(dummy, p, derived0, no_mortality, zero)
         self.A0 = A0.tocsr()
+        cfl = cfl_number(p, 0.0)
+        if cfl > 1.0:
+            warnings.warn(
+                f"CFL number {cfl:.3g} > 1: the density may become negative; reduce the time step.",
+                RuntimeWarning,
+                stacklevel=2,
+            )
 
     def status(self, U: np.ndarray) -> np.ndarray:
-        J = cumulative_integral_2d_trapezoidal_vectorised(U, self.dx, self.dy)
+        J = cumulative_integral_2d_trapezoidal(U, self.dx, self.dy)
         return compute_status_field(J, float(J[-1, -1]), self.p.numerics.epsilon_zero_mass)
 
     def transport(self, U: np.ndarray, S: np.ndarray) -> np.ndarray:

@@ -8,18 +8,15 @@ import numpy as np
 import pytest
 
 from examples.baseline import build_context, build_initial_condition, build_parameters
-from pydynamicforest.diagnostics import (
-    basal_area,
-    legacy_mass,
-    minimum_density,
-    top_height,
-)
 from pydynamicforest.initial_conditions import build_initial_state
-from pydynamicforest.numerics import (
-    check_status_field_bounds,
-    compute_derived_quantities,
-)
+from pydynamicforest.numerics import compute_derived_quantities
 from pydynamicforest.solver import simulate
+from tests.reference_scheme import (
+    check_status_field_bounds,
+    legacy_basal_area as basal_area,
+    legacy_mass,
+    legacy_top_height as top_height,
+)
 
 
 def test_initial_derived_quantities_are_valid():
@@ -96,7 +93,7 @@ def test_package_short_run_matches_legacy_short_reference():
         "top_height_final": top_height(U_final, p),
         "basal_area_final": basal_area(U_final, p),
         "final_mass": legacy_mass(U_final, p),
-        "minimum_U": minimum_density(U_final),
+        "minimum_U": float(np.min(U_final)),
     }
 
     assert results.final_state.step_index == 10
@@ -208,7 +205,6 @@ def test_sparse_reduced_run_matches_legacy_reduced_reference():
         p,
         c,
         max_steps=None,
-        solver_name="sparse",
     )
 
     U_final = results.final_state.U

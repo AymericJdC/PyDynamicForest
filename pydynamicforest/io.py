@@ -42,10 +42,10 @@ def save_time_series_csv(
     Columns:
         - time
         - age
-        - total_mass
+        - stand_density (trees/ha)
+        - basal_area (m2/ha)
+        - dominant_height (m)
         - minimum_density
-        - top_height
-        - basal_area
     """
 
     output_path = ensure_output_dir(output_dir)
@@ -60,22 +60,20 @@ def save_time_series_csv(
             [
                 "time",
                 "age",
-                "total_mass",
-                "legacy_mass",
-                "minimum_density",
-                "top_height",
+                "stand_density",
                 "basal_area",
+                "dominant_height",
+                "minimum_density",
             ]
         )
 
         for row in zip(
             ts.times,
             ts.ages,
-            ts.total_mass,
-            ts.legacy_mass,
-            ts.minimum_density,
-            ts.top_height,
+            ts.stand_density,
             ts.basal_area,
+            ts.dominant_height,
+            ts.minimum_density,
         ):
             writer.writerow(row)
 
@@ -137,8 +135,6 @@ def save_metadata_json(
                 "n_steps": results.parameters.numerics.time.n_steps,
                 "dt": results.parameters.numerics.time.dt,
             },
-            "scheme_name": results.parameters.numerics.scheme_name,
-            "matrix_storage": results.parameters.numerics.matrix_storage,
             "linear_solver": results.parameters.numerics.linear_solver,
         },
         "context": {
@@ -221,17 +217,12 @@ def save_summary_txt(
         f.write(f"final_age         = {results.final_state.age}\n")
         f.write(f"final_step        = {results.final_state.step_index}\n")
 
-        if ts.total_mass:
-            f.write(f"total_mass        = {ts.total_mass[-1]}\n")
-        if ts.legacy_mass:
-            f.write(f"legacy_mass      = {ts.legacy_mass[-1]}\n")
-        if ts.minimum_density:
-            f.write(f"minimum_density   = {ts.minimum_density[-1]}\n")
-        if ts.top_height:
-            f.write(f"top_height        = {ts.top_height[-1]}\n")
-        if ts.basal_area:
+        if ts.stand_density:
+            f.write(f"stand_density     = {ts.stand_density[-1]}\n")
             f.write(f"basal_area        = {ts.basal_area[-1]}\n")
-        
+            f.write(f"dominant_height   = {ts.dominant_height[-1]}\n")
+            f.write(f"minimum_density   = {ts.minimum_density[-1]}\n")
+
         f.write("\nObservations\n")
         f.write("---------\n")
         f.write(f"number              = {len(results.observations)}\n")

@@ -370,65 +370,27 @@ def plot_standard_time_series(
     """
     Plot the standard PyDynamicForest time series diagnostics.
 
-    Expected keys include:
-        - total_mass
-        - legacy_mass
-        - minimum_density
-        - top_height
-        - basal_area
+    Expected keys include stand_density, basal_area, dominant_height and
+    minimum_density.
     """
 
+    labels = {
+        "stand_density": ("Stand density (trees/ha)", "Stand density N"),
+        "basal_area": ("Basal area (m²/ha)", "Basal area G"),
+        "dominant_height": ("Dominant height (m)", "Dominant height H0"),
+        "minimum_density": ("Minimum density", "Minimum density"),
+    }
     figures = {}
-
-    if "total_mass" in time_series:
-        figures["total_mass"] = plot_time_series_metric(
-            time_series,
-            metric_key="total_mass",
-            output_dir=output_dir,
-            x_key=x_key,
-            y_label="Total mass",
-            title="Total mass",
-        )
-
-    if "legacy_mass" in time_series:
-        figures["legacy_mass"] = plot_time_series_metric(
-            time_series,
-            metric_key="legacy_mass",
-            output_dir=output_dir,
-            x_key=x_key,
-            y_label="Legacy mass",
-            title="Legacy mass",
-        )
-
-    if "minimum_density" in time_series:
-        figures["minimum_density"] = plot_time_series_metric(
-            time_series,
-            metric_key="minimum_density",
-            output_dir=output_dir,
-            x_key=x_key,
-            y_label="Minimum density",
-            title="Minimum density",
-        )
-
-    if "top_height" in time_series:
-        figures["top_height"] = plot_time_series_metric(
-            time_series,
-            metric_key="top_height",
-            output_dir=output_dir,
-            x_key=x_key,
-            y_label="Top height (m)",
-            title="Top height",
-        )
-
-    if "basal_area" in time_series:
-        figures["basal_area"] = plot_time_series_metric(
-            time_series,
-            metric_key="basal_area",
-            output_dir=output_dir,
-            x_key=x_key,
-            y_label="Basal area (m²/ha)",
-            title="Basal area",
-        )
+    for key, (y_label, title) in labels.items():
+        if key in time_series:
+            figures[key] = plot_time_series_metric(
+                time_series,
+                metric_key=key,
+                output_dir=output_dir,
+                x_key=x_key,
+                y_label=y_label,
+                title=title,
+            )
 
     return figures
 

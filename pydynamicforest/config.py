@@ -216,9 +216,7 @@ def parameters_from_config(config: dict) -> Parameters:
     numerics = NumericalParameters(
         grid=grid,
         time=time,
-        scheme_name=solver_cfg["scheme_name"],
-        matrix_storage=solver_cfg["matrix_storage"],
-        linear_solver=solver_cfg["linear_solver"],
+        linear_solver=solver_cfg.get("linear_solver", "direct"),
         model_field_evaluation=solver_cfg["model_field_evaluation"],
         epsilon_zero_mass=solver_cfg["epsilon_zero_mass"],
         positivity_tolerance=solver_cfg["positivity_tolerance"],

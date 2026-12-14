@@ -7,7 +7,7 @@ from collections.abc import Mapping
 
 import numpy as np
 
-from pydynamicforest.fast_solver import ConstantCoefficientStepper
+from pydynamicforest.scheme import ConstantCoefficientStepper
 from pydynamicforest.numerics import trapezoidal_weights_2d
 from pydynamicforest.observation_operators import (
     basal_area_consistent,

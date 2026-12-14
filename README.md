@@ -133,8 +133,8 @@ c = context_from_config(config)             # stand ages and states to store
 
 results = simulate(x0, p, c)
 
-ts = results.time_series                    # diagnostics at every time step
-print(ts.ages[-1], ts.total_mass[-1], ts.top_height[-1])  # 20.0, ~2039 trees/ha, ~11.5 m
+ts = results.time_series                    # stand variables at every time step
+print(ts.stand_density[-1], ts.basal_area[-1], ts.dominant_height[-1])  # ~2039 trees/ha, ~24.8 m2/ha, ~12.4 m
 U = results.final_state.U                   # final density on the grid
 states = results.observations               # states at the requested ages
 ```
@@ -151,10 +151,13 @@ figures:
     python -m examples.baseline --short --output-dir outputs/short   # a few seconds
     python -m examples.baseline --output-dir outputs/baseline        # stand age 18 to 69
 
-The solver is chosen from the numerical parameters and can be overridden with
-`simulate(x0, p, c, solver_name=...)`: `"sparse"` (default), `"dense"` (small
-grids only), `"vectorised"` or `"vectorised_cg"` (conjugate gradient, for
-large grids).
+The linear system of each step is solved directly (`"direct"`, default) or
+by conjugate gradient (`"cg"`, faster on large grids), as set in
+`p.numerics.linear_solver` or with `simulate(x0, p, c, linear_solver="cg")`.
+`simulate` warns if the time step violates the CFL condition of the
+transport. The article pipeline uses
+`pydynamicforest.scheme.ConstantCoefficientStepper`, which performs the same
+steps with the constant part of the matrix assembled once.
 
 ## Repository structure
 
