@@ -50,6 +50,11 @@ Version prepared for the revised article.
   `stand_density`, `basal_area`, `dominant_height` (100 largest-DBH stems per
   hectare, continuous operator) and `minimum_density` (formerly `total_mass`,
   `legacy_mass`, `top_height` on rectangles, `basal_area`).
+- Study `ecouves_a5`: inventory years and ages of the figures read from the
+  configuration; one checksum helper (`settings.sha256`); the figures use
+  `dynamics.summarize`; the manifest records the versions of the package,
+  scipy and matplotlib; `config.toml` installed with the package; tests of
+  the sensitivity and figure steps and of `calibrate_rates`.
 - Minimum versions `numpy>=2.0` and `scipy>=1.12` (required by
   `numpy.trapezoid` and `scipy.sparse.linalg.cg(rtol=...)`).
 

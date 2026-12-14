@@ -11,7 +11,7 @@ import pytest
 from pydynamicforest.numerics import product_trapezoidal_weights
 from pydynamicforest.observation_operators import mean_dbh, mean_height, stand_density
 from studies.ecouves_a5 import completion, heights
-from studies.ecouves_a5.calibration import log_objective
+from studies.ecouves_a5.calibration import calibrate_rates, log_objective
 from studies.ecouves_a5.dynamics import inventory_steps, simulate_inventories, summarize
 from studies.ecouves_a5.regularise import regularise_records
 from studies.ecouves_a5.run_all import Pipeline
@@ -122,6 +122,24 @@ def test_log_objective_is_zero_on_targets():
     assert log_objective("N", {1992: U}, target, p, [1992]) == pytest.approx(0, abs=1e-24)
 
 
+def test_calibrate_rates_recovers_known_rates():
+    """Targets simulated with known K and c_phi are recovered from a +2 % start."""
+
+    rng = np.random.default_rng(5)
+    d = rng.uniform(20, 40, 40)
+    make = lambda v: build_parameters(21, v["mortality"], v["dbh_growth_rate"], 1.66)
+    true = {"mortality": 0.04, "dbh_growth_rate": 0.016}
+    U0 = regularise_records(2 + 9 * np.log(d), d, np.full(40, 10.0), make(true), 2.5, 5.0)
+    ages = {1985: 37.0, 1992: 39.0, 1998: 41.0}
+    observed, _ = simulate_inventories(U0, make(true), ages)
+    start = {k: 1.02 * v for k, v in true.items()}
+    result = calibrate_rates(U0, observed, ages, make, start, ["mortality", "dbh_growth_rate"],
+                             passes=2, relative_bracket=0.03, relative_tolerance=1e-5, log=lambda *_: None)
+    assert result["mortality"] == pytest.approx(true["mortality"], rel=2e-3)
+    assert result["dbh_growth_rate"] == pytest.approx(true["dbh_growth_rate"], rel=2e-3)
+    assert {h["metric"] for h in result["history"]} == {"N", "Dm"}
+
+
 def test_tree_level_diagnostics_and_deterministic_completion():
     rows = pd.DataFrame({"tree_id": ["a", "a", "b"], "height_m": [20.0, 22.0, 30.0],
                          "diameter_cm": [20.0, 20.0, 40.0], "weight_ha": [5.0, 5.0, 10.0]})
@@ -148,6 +166,22 @@ def test_pipeline_end_to_end_on_a_small_grid(tmp_path):
     assert set(comparison.year) == set(YEARS)
     s5 = pd.read_csv(out / "completion" / "completion_sensitivity.csv")
     assert (s5.Hm_residual - s5.Hm_deterministic).abs().max() < 1e-9
+
+    # sensitivity (Tables S6, S7) and figures on tiny grids
+    config.raw["sensitivity"].update(grid_nodes=[21, 25], height_status_exponents=[0.0, 1.0])
+    pipe.run(["sensitivity", "figures"])
+    grid = json.loads((out / "sensitivity" / "grid_study.json").read_text())
+    assert set(grid) == {"21", "25"}
+    gamma = json.loads((out / "sensitivity" / "height_status_sensitivity.json").read_text())
+    assert set(gamma) == {"0.0", "1.0"}
+    # gamma = 1 is the reference simulation
+    for year, values in gamma["1.0"].items():
+        row = comparison[(comparison.year == int(year)) & (comparison.metric == "N")]
+        assert values["N"] == pytest.approx(float(row.simulated.iloc[0]), rel=1e-12)
+    for name in ("figure_1_joint_states_regularized", "figure_2_stand_trajectories_regularized",
+                 "figure_3_structural_diagnostics_regularized"):
+        assert (out / "figures" / f"{name}.pdf").stat().st_size > 0
+    assert set(json.loads((out / "manifest.json").read_text())["steps"]) >= {"sensitivity", "figures"}
 
 
 def test_partial_user_configuration_is_merged_with_defaults(tmp_path):

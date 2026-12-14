@@ -134,7 +134,7 @@ Options:
 - `--with-sensitivity` runs the grid study and the height-status exponents.
 
 `OUT/manifest.json` records the configuration, the git commit (`-dirty` if
-the working tree has changes), the library versions, the input checksums
+the working tree has changes), the versions of the package and of the libraries, the input checksums
 (compared with those of the article inputs) and the checksum of every output.
 
 ## Outputs and the article
@@ -154,7 +154,7 @@ outputs.
 | Table S2 | sensitivity to the completion of missing heights | `completion/completion_sensitivity.csv` |
 | Table S3 | observed and simulated stand variables, 5 inventories | `simulation/comparison.csv` |
 | Table S4 | bootstrap intervals of the observed variables | `bootstrap/bootstrap_intervals.csv` |
-| Table S5 | exploratory calibration of $c_h$ on $H_m$ | not produced by the pipeline |
+| Table S5 | exploratory calibration of $c_h$ on $H_m$ | not produced by the pipeline; `calibration.calibrate_rates` with `rates` including `height_growth_rate` (target $H_m$) performs this kind of calibration |
 | Table S6 | grid convergence, 2020 state, 40² to 625² nodes | `sensitivity/grid_study.json` |
 | Table S7 | sensitivity to the exponent $\gamma$, 2020 values | `sensitivity/height_status_sensitivity.json` |
 

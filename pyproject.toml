@@ -65,3 +65,6 @@ include = [
     "studies",
     "studies.*"
 ]
+
+[tool.setuptools.package-data]
+"studies.ecouves_a5" = ["config.toml"]

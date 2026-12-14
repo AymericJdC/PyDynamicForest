@@ -7,7 +7,6 @@ regularised states with the same operators as the simulated ones.
 from __future__ import annotations
 
 import csv
-import hashlib
 import json
 from pathlib import Path
 
@@ -17,6 +16,11 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import LogNorm
 import numpy as np
 
+from pydynamicforest.numerics import product_trapezoidal_weights
+from pydynamicforest.observation_operators import physical_dbh_nodes, physical_height_nodes
+
+from .dynamics import summarize
+from .settings import sha256
 
 
 def configure_fonts(usetex: bool) -> None:
@@ -35,40 +39,21 @@ def configure_fonts(usetex: bool) -> None:
         })
 
 
-YEARS = (1985, 1992, 1998, 2016, 2020)
-AGES = {1985: 37, 1992: 44, 1998: 50, 2016: 68, 2020: 72}
-
-
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
-
-
 def load_npz_u(path: Path) -> np.ndarray:
     with np.load(path, allow_pickle=False) as payload:
         key = "U0" if "U0" in payload.files else "U"
         return np.array(payload[key], dtype=float, copy=True)
 
 
-def make_figures(target_dir: Path, simulation_dir: Path, output_dir: Path, parameters, usetex: bool = False) -> list[Path]:
-    """Write the figures and their manifest in ``output_dir``; return the files written."""
+def make_figures(target_dir: Path, simulation_dir: Path, output_dir: Path, parameters, ages: dict[int, float],
+                 usetex: bool = False) -> list[Path]:
+    """Write the figures and their manifest in ``output_dir``; return the files written.
 
+    ``ages`` maps the inventory years to the stand ages.
+    """
+
+    YEARS = tuple(sorted(ages))
     configure_fonts(usetex)
-    from pydynamicforest.numerics import product_trapezoidal_weights
-    from pydynamicforest.observation_operators import (
-        basal_area_consistent,
-        continuous_dominant_height,
-        height_dbh_correlation,
-        mean_dbh,
-        mean_height,
-        physical_dbh_nodes,
-        physical_height_nodes,
-        quadratic_mean_dbh,
-        stand_density,
-    )
 
     height_nodes = physical_height_nodes(parameters)
     dbh_nodes = physical_dbh_nodes(parameters, unit="cm")
@@ -175,7 +160,7 @@ def make_figures(target_dir: Path, simulation_dir: Path, output_dir: Path, param
                 ax_joint.set_title(column_title, fontsize=10.0, pad=5.0)
             if column == 0:
                 ax_joint.text(
-                    -0.36, 0.50, f"{year}\n(age {AGES[year]})",
+                    -0.36, 0.50, f"{year}\n(age {ages[year]:g})",
                     transform=ax_joint.transAxes, rotation=90,
                     ha="center", va="center", fontsize=8.8,
                     linespacing=1.0, clip_on=False,
@@ -199,25 +184,8 @@ def make_figures(target_dir: Path, simulation_dir: Path, output_dir: Path, param
     fig.savefig(output_dir / "figure_1_joint_states_regularized.png", dpi=300)
     plt.close(fig)
 
-    def target_metrics(state: np.ndarray) -> dict[str, float]:
-        dm = mean_dbh(state, parameters, unit="cm")
-        dg = quadratic_mean_dbh(state, parameters, unit="cm")
-        hm = mean_height(state, parameters)
-        h0 = continuous_dominant_height(state, parameters)
-        return {
-            "N": stand_density(state, parameters),
-            "G": basal_area_consistent(state, parameters),
-            "Dm": dm,
-            "Dg": dg,
-            "sigma_D": float(np.sqrt(max(0.0, dg * dg - dm * dm))),
-            "Hm": hm,
-            "H0": h0,
-            "H0_minus_Hm": h0 - hm,
-            "rho_HD": height_dbh_correlation(state, parameters),
-        }
-
-    target_summary = {year: target_metrics(targets[year]) for year in YEARS}
-    simulated_summary = {year: target_metrics(simulated[year]) for year in YEARS}
+    target_summary = {year: summarize(targets[year], parameters) for year in YEARS}
+    simulated_summary = {year: summarize(simulated[year], parameters) for year in YEARS}
 
     # Shared graphic language for Figures 2 and 3.
     SIMULATION_COLOR = "#276A9F"

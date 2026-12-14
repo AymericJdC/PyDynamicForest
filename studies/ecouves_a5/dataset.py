@@ -21,13 +21,12 @@ Usage::
 from __future__ import annotations
 
 import argparse
-import hashlib
 from pathlib import Path
 
 import pandas as pd
 
 from . import heights as heights_mod
-from .settings import DEFAULT_CONFIG, load_config
+from .settings import DEFAULT_CONFIG, load_config, sha256
 
 TREE_FILE = "ecouves_a5_tree_inventories.csv"
 HEIGHT_FILE = "ecouves_measured_heights.csv"
@@ -57,10 +56,6 @@ def measured_heights(gis: Path, francois: Path, plot_codes) -> pd.DataFrame:
         heights_mod.read_francois_measured_heights(francois, list(plot_codes)),
     ], ignore_index=True)
     return m[list(heights_mod.MEASURED_HEIGHT_COLUMNS)]
-
-
-def sha256(path: Path) -> str:
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def export_dataset(config, output_dir: Path) -> dict[str, str]:

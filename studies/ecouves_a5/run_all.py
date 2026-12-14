@@ -27,7 +27,7 @@ checksums and the outputs of every step.
 from __future__ import annotations
 
 import argparse
-import hashlib
+import importlib.metadata
 import json
 import platform
 import subprocess
@@ -35,8 +35,10 @@ import sys
 import time
 from pathlib import Path
 
+import matplotlib
 import numpy as np
 import pandas as pd
+import scipy
 
 from . import bootstrap as bootstrap_mod
 from . import completion as completion_mod
@@ -44,17 +46,16 @@ from . import heights as heights_mod
 from .calibration import calibrate
 from .dynamics import comparison_rows, mean_status, simulate_inventories, summarize
 from .regularise import regularise_inventory
-from .settings import DEFAULT_CONFIG, StudyConfig, build_parameters, load_config
+from .settings import DEFAULT_CONFIG, StudyConfig, build_parameters, load_config, sha256
 
 STEPS = ("heights", "regularise", "calibrate", "simulate", "completion", "bootstrap", "sensitivity", "figures")
 
 
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with Path(path).open("rb") as stream:
-        for block in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
+def package_version() -> str | None:
+    try:
+        return importlib.metadata.version("pydynamicforest")
+    except importlib.metadata.PackageNotFoundError:
+        return None
 
 
 def git_commit() -> str | None:
@@ -83,8 +84,11 @@ class Pipeline:
             "git_commit": git_commit(),
             "python": sys.version.split()[0],
             "platform": platform.platform(),
+            "pydynamicforest": package_version(),
             "numpy": np.__version__,
+            "scipy": scipy.__version__,
             "pandas": pd.__version__,
+            "matplotlib": matplotlib.__version__,
         })
         self.manifest.setdefault("steps", {})
 
@@ -275,12 +279,10 @@ class Pipeline:
 
     def figures(self) -> None:
         t0 = time.time()
-        from .figures import YEARS, make_figures
+        from .figures import make_figures
 
-        if tuple(YEARS) != self.config.years:
-            raise ValueError("the figures are laid out for the five article inventories")
         files = make_figures(self.out / "regularised", self.out / "simulation", self.dir("figures"),
-                             self.parameters(), usetex=self.config.section("figures").get("usetex", False))
+                             self.parameters(), self.config.ages, usetex=self.config.section("figures").get("usetex", False))
         self.record("figures", files, t0)
 
     def _progress(self, step: str):

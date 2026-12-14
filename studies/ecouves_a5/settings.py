@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -95,3 +96,13 @@ def build_parameters(
     cfg["model"]["height_growth"]["physical_rate"] = float(height_growth_rate)
     cfg["model"]["diffusion"]["value"] = cfg["model"]["diffusion"]["value"] * float(diffusion_scale)
     return build_model_parameters(cfg)
+
+
+def sha256(path) -> str:
+    """SHA-256 checksum of a file."""
+
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for block in iter(lambda: stream.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()

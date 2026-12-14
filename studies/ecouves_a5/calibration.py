@@ -85,7 +85,7 @@ def calibrate(
     passes: int = 2, relative_bracket: float = 0.03, relative_tolerance: float = 1e-4,
     linear_solver: str = "cg", log: Callable[[str], None] = print,
 ) -> dict:
-    """Calibration of the article: K on N, then c_phi on Dm."""
+    """Calibration of the article: K on N, then c_phi on Dm (c_h fixed)."""
 
     result = calibrate_rates(
         U0, observed, ages, lambda v: make_parameters(v["mortality"], v["dbh_growth_rate"]),
