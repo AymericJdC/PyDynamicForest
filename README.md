@@ -19,13 +19,13 @@ produced by the pipeline `studies/ecouves_a5`.
 
 ## The model
 
-The state is the density $u(t, h, d)$ of trees of height $h$ and DBH $d$
-(both normalised to $[0, 1]$ by physical scales, e.g. 50 m for the height).
-Its evolution is
+The state is the density $u(t, h, d)$ (trees per hectare per unit of
+normalised size) of trees of height $H h$ and DBH $\Phi d$, with
+$(h, d) \in [0, 1]^2$ and $H$, $\Phi$ the bounds of the size domain. Its evolution is
 
 $$
 \partial_t u + \partial_h\big(S[u]\, g_h\, u\big) + \partial_d\big(S[u]\, g_d\, u\big)
-= \nabla \cdot (D \nabla u) - K\,\big(1 - S[u]\big)\, u ,
+= \kappa\, \Delta u - K\,\big(1 - S[u]\big)\, u ,
 $$
 
 with no flux through the boundary of the size domain, where
@@ -33,14 +33,55 @@ with no flux through the boundary of the size domain, where
 - $S[u](t, h, d) = \frac{1}{N(t)} \int_0^h \int_0^d u(t, h', d')\, \mathrm{d}d'\, \mathrm{d}h'$
   is the **status** of a tree: the proportion of the $N(t)$ trees of the stand
   that are smaller in both height and DBH (non-local size hierarchy);
-- $g_h$ and $g_d$ are the potential height and DBH growth velocities, reduced
-  for suppressed trees by the factor $S[u]$;
+- $g_h(h) = \frac{c_h}{H}(1 - h)$ and $g_d(d) = \frac{c_\varphi}{\Phi}(1 - d)$
+  are the potential growth velocities, reduced for suppressed trees by the
+  factor $S[u]$;
 - $K\,(1 - S[u])$ is the mortality rate, larger for suppressed trees;
-- $D$ is a small diffusion coefficient.
+- $\kappa$ is a small constant diffusion coefficient (in physical units, the
+  diffusion matrix is $\kappa\,\mathrm{diag}(H^2, \Phi^2)$).
 
-The scheme is semi-implicit on a regular grid: explicit upwind transport,
-implicit diffusion and mortality. The article gives the mathematical analysis
-of the model (well-posedness).
+In physical units, the growth of a tree of status $S$ is
+$\mathrm{d}h_\text{phys}/\mathrm{d}t = S\, c_h\, (1 - h_\text{phys}/H)$ and
+$\mathrm{d}\varphi/\mathrm{d}t = S\, c_\varphi\, (1 - \varphi/\Phi)$: monomolecular growth
+towards $H$ and $\Phi$, which are therefore parameters of the model and not
+only normalisation scales.
+
+| Article | Meaning | Unit | Code (`config.toml`, `examples/baseline.py`) |
+|---|---|---|---|
+| $H$, $\Phi$ | bounds of the size domain, asymptotic height and DBH | m | `physical_scales`: `height_scale`, `dbh_scale` |
+| $c_h$ | height growth rate of a dominant tree of negligible size | m yr⁻¹ | `height_growth_rate` (`height_growth.physical_rate`) |
+| $c_\varphi$ | DBH growth rate of a dominant tree of negligible size | m yr⁻¹ | `dbh_growth_rate` (`dbh_growth.physical_rate`) |
+| $K$ | mortality rate of the most suppressed trees | yr⁻¹ | `mortality` |
+| $\kappa$ | diffusion coefficient (normalised coordinates) | yr⁻¹ | `diffusion.value` (× `diffusion_scale` in the study) |
+| $\gamma$ | exponent of $S$ in height growth (sensitivity analysis) | – | `height_status_exponent` of `ConstantCoefficientStepper`; `[sensitivity] height_status_exponents` |
+
+**Ecological interpretation.** $S \approx 1$ for dominant trees and
+$S \approx 0$ for suppressed ones. Dominant trees grow at the full potential
+rate and do not die; the most suppressed trees hardly grow and die at the
+rate $K$. Mortality depends on the social rank of a tree, not on the absolute
+density of the stand. The diffusion represents the variability of growth
+between trees of equal status (in the study, $\kappa = 10^{-5}$ yr⁻¹, i.e.
+0.025 m² yr⁻¹ in height and 0.1 cm² yr⁻¹ in DBH). There is no recruitment and
+no harvest: the number of trees $N$ can only decrease. In the sensitivity
+analysis of the article, $S$ is replaced by $S^\gamma$ in height growth only
+($\gamma < 1$: suppressed trees keep a larger part of their height growth).
+
+**Numerical scheme.** On a regular grid of $n \times n$ nodes, each time step
+computes the status from the current density (cumulative trapezoidal rule),
+then solves
+
+$$
+\big(I + \Delta t\, L_D + \Delta t\, \mathrm{diag}(K(1 - S^n))\big)\, U^{n+1} = U^n - \Delta t\, T(S^n U^n),
+$$
+
+where $T$ is the explicit upwind finite-volume transport of $S u$ (no flux
+through the boundary faces) and $L_D$ the 5-point diffusion operator with
+homogeneous Neumann conditions. The matrix is symmetric positive definite; it
+is solved by sparse LU or by Jacobi-preconditioned conjugate gradient. The
+density stays non-negative if the time step satisfies the CFL condition of the
+transport. The scheme, its conservation properties and the observation
+operators are detailed in [`docs/model.md`](docs/model.md); the article gives
+the mathematical analysis of the model (well-posedness).
 
 ## Installation
 

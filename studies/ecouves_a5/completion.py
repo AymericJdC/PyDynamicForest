@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Sensitivity of height diagnostics to the completion of missing heights.
 
-Two analyses (Online Resource 1, Table S5):
+Two analyses (Online Resource 1, Table S2):
 
 - diagnostics computed directly from the tree records with the residual
   completion and with a deterministic completion (one height per tree, the
@@ -56,7 +56,7 @@ def conditional_mean_height(U: np.ndarray, p) -> tuple[np.ndarray, np.ndarray]:
 
 
 def completion_sensitivity(assigned: pd.DataFrame, simulated: dict, p, initial_year: int) -> list[dict]:
-    """Rows of Table S5, one per inventory."""
+    """Rows of Table S2, one per inventory."""
 
     out = []
     for year in sorted(assigned.year.unique()):
