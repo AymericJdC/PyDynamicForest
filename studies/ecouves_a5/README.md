@@ -11,12 +11,23 @@ Figures 1–3.
 From the repository root:
 
 ```
-python -m studies.ecouves_a5.run_all --data-dir DATA --output-dir OUT
+python -m studies.ecouves_a5.run_all --config CONFIG.toml --data-dir DATA --output-dir OUT
 ```
 
-`DATA` contains the restricted inventory files named in `config.toml`
-(`[data]`). Without them, set `assigned_heights` in `[data]` to an existing
-assigned-height table; the step `heights` then only copies it.
+`DATA` contains the two tables of the published dataset, named in
+`CONFIG.toml`:
+
+```toml
+[data]
+trees = "ecouves_a5_tree_inventories.csv"
+measured_heights = "ecouves_measured_heights.csv"
+```
+
+`CONFIG.toml` is merged over `config.toml`, which holds all the values of the
+article (inventory years and ages, allometries, regularisation, model
+parameters, calibration). The pipeline can also read the original GIS Coop
+files (`inventory_long`, `gis`, `francois`), or start from an existing
+assigned-height table (`assigned_heights`), with identical results.
 
 | Step | Output (in `OUT`) | Duration (313×313) |
 |---|---|---|
