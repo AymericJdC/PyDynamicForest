@@ -3,9 +3,10 @@
 All notable changes to PyDynamicForest are documented in this file. The
 detailed history of each version is available in git.
 
-## Unreleased
+## 1.1.0 - 2026-12-14
 
-Version prepared for the revised article.
+Version of the revised article. The numerical results of the article are
+unchanged.
 
 ### Added
 

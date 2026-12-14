@@ -1,7 +1,13 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "PyDynamicForest"
-version: "1.0.0"
+version: "1.1.0"
+date-released: "2026-12-14"
+abstract: >-
+  Python research code for forest stand dynamics described by a tree density
+  structured by height and diameter at breast height, with a non-local size
+  hierarchy, and the pipeline of the numerical results of the article on the
+  Ecouves A5 Douglas-fir stand (studies/ecouves_a5).
 license: LGPL-3.0-or-later
 repository-code: "https://github.com/AymericJdC/PyDynamicForest"
 authors:
