@@ -17,7 +17,7 @@ from importlib.metadata import PackageNotFoundError, version
 try:
     __version__ = version("pydynamicforest")
 except PackageNotFoundError:  # running from a source tree that is not installed
-    __version__ = "1.1.0"
+    __version__ = "1.1.1"
 
 from pydynamicforest.config import (  # noqa: E402
     context_from_config,

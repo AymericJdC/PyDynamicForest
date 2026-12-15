@@ -3,6 +3,14 @@
 All notable changes to PyDynamicForest are documented in this file. The
 detailed history of each version is available in git.
 
+## 1.1.1 - 2026-12-15
+
+Metadata only; the code is that of version 1.1.0.
+
+- Final title of the article in the documentation and in `codemeta.json`.
+- `AUTHORS.md`.
+- README: figures and tables of the article produced by the pipeline.
+
 ## 1.1.0 - 2026-12-14
 
 Version of the revised article. The numerical results of the article are

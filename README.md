@@ -8,14 +8,14 @@ stand). The equation is solved by a semi-implicit finite-difference scheme.
 It is the code of the article
 
 > A. Jacob de Cordemoy, J. Sainte-Marie and T. Takahashi,
-> *A well-posed height–diameter population model of forest stand dynamics
-> with a non-local size hierarchy*, submitted to the Journal of Mathematical
+> *Beyond stand-level variables: a well-posed height–diameter model of forest
+> dynamics with non-local competition*, submitted to the Journal of Mathematical
 > Biology.
 
-All numerical results of this article (completion of missing heights,
+The numerical results of this article (completion of missing heights,
 calibration, simulation of the Écouves A5 stand from 1985 to 2020,
-sensitivity analyses, Figures 1–3 and the tables of Online Resource 1) are
-produced by the pipeline `studies/ecouves_a5`.
+sensitivity analyses, Figures 2–4 and the tables of Online Resource 1 except
+Table S5) are produced by the pipeline `studies/ecouves_a5`.
 
 ## The model
 
@@ -219,6 +219,8 @@ See [`CITATION.cff`](CITATION.cff), also available through the "Cite this
 repository" button of GitHub.
 
 ## Authors
+
+See also [`AUTHORS.md`](AUTHORS.md).
 
 - **Aymeric Jacob de Cordemoy**: original implementation of the model.
 - **Julien Sainte-Marie**: modular reimplementation and pipeline of the article.

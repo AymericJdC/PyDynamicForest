@@ -1,10 +1,10 @@
 # Écouves A5 study (JoMB article)
 
-This folder reproduces the numerical results of the article *A well-posed
-height–diameter population model of forest stand dynamics with a non-local
-size hierarchy*: completion of missing heights, regularised observations,
+This folder reproduces the numerical results of the article *Beyond
+stand-level variables: a well-posed height–diameter model of forest dynamics
+with non-local competition*: completion of missing heights, regularised observations,
 calibration, simulation 1985–2020, diagnostics, sensitivity analyses and
-Figures 1–3.
+Figures 2–4.
 
 ## The stand
 
